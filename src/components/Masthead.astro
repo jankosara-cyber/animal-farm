@@ -26,7 +26,18 @@ const pathname = Astro.url.pathname;
 				<span>Farma</span>
 			</span>
 		</a>
-		<nav class="masthead__nav" aria-label="Hlavná navigácia">
+		<button
+			class="masthead__burger"
+			type="button"
+			aria-expanded="false"
+			aria-controls="masthead-menu"
+			aria-label="Otvoriť menu"
+		>
+			<span aria-hidden="true"></span>
+			<span aria-hidden="true"></span>
+			<span aria-hidden="true"></span>
+		</button>
+		<nav class="masthead__nav" id="masthead-menu" aria-label="Hlavná navigácia">
 			<a
 				href="/archive"
 				aria-current={pathname.startsWith('/archive') ? 'page' : undefined}
@@ -107,6 +118,54 @@ const pathname = Astro.url.pathname;
 		display: block;
 	}
 
+	.masthead__burger {
+		display: none;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		gap: 5px;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin-left: auto;
+		padding: 0;
+		border: 1px solid color-mix(in srgb, var(--color-olive) 55%, transparent);
+		background: transparent;
+		color: var(--color-carbon);
+		cursor: pointer;
+	}
+
+	.masthead__burger:focus-visible {
+		outline: 2px solid var(--color-blood);
+		outline-offset: 3px;
+	}
+
+	.masthead__burger span {
+		display: block;
+		width: 1.15rem;
+		height: 1.5px;
+		background: currentColor;
+		transition:
+			transform 160ms ease,
+			opacity 160ms ease;
+	}
+
+	.masthead.is-open .masthead__burger span:nth-child(1) {
+		transform: translateY(6.5px) rotate(45deg);
+	}
+
+	.masthead.is-open .masthead__burger span:nth-child(2) {
+		opacity: 0;
+	}
+
+	.masthead.is-open .masthead__burger span:nth-child(3) {
+		transform: translateY(-6.5px) rotate(-45deg);
+	}
+
+	.masthead--overlay .masthead__burger {
+		border-color: color-mix(in srgb, var(--color-ash) 40%, transparent);
+		color: var(--color-ash);
+	}
+
 	.masthead__nav {
 		display: flex;
 		gap: 1.35rem;
@@ -154,4 +213,86 @@ const pathname = Astro.url.pathname;
 			height: 2.75rem;
 		}
 	}
+
+	@media (max-width: 600px) {
+		.masthead:not(.masthead--overlay) {
+			position: relative;
+		}
+
+		.masthead__burger {
+			display: inline-flex;
+		}
+
+		.masthead__nav {
+			display: none;
+			position: absolute;
+			top: 100%;
+			right: 0;
+			left: 0;
+			z-index: 4;
+			flex-direction: column;
+			gap: 0;
+			padding: 0.35rem 0 0.55rem;
+			background: var(--color-ash);
+			border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 40%, transparent);
+			box-shadow: 0 16px 28px rgb(0 0 0 / 0.12);
+		}
+
+		.masthead.is-open .masthead__nav {
+			display: flex;
+		}
+
+		.masthead__nav a {
+			display: flex;
+			align-items: center;
+			min-height: 2.75rem;
+			padding: 0.85rem var(--page-gutter);
+		}
+
+		.masthead--overlay .masthead__nav {
+			background: color-mix(in srgb, var(--color-carbon) 92%, transparent);
+			border-bottom-color: transparent;
+			box-shadow: none;
+		}
+	}
 </style>
+
+<script>
+	const masthead = document.querySelector<HTMLElement>('.masthead');
+	const button = masthead?.querySelector<HTMLButtonElement>('.masthead__burger');
+	const menu = masthead?.querySelector<HTMLElement>('.masthead__nav');
+
+	const setOpen = (open: boolean) => {
+		if (!masthead || !button) return;
+		masthead.classList.toggle('is-open', open);
+		button.setAttribute('aria-expanded', String(open));
+		button.setAttribute('aria-label', open ? 'Zavrieť menu' : 'Otvoriť menu');
+	};
+
+	button?.addEventListener('click', () => {
+		setOpen(button.getAttribute('aria-expanded') !== 'true');
+	});
+
+	menu?.addEventListener('click', (event) => {
+		const target = event.target;
+		if (target instanceof Element && target.closest('a')) setOpen(false);
+	});
+
+	document.addEventListener('click', (event) => {
+		if (!masthead?.classList.contains('is-open')) return;
+		const target = event.target;
+		if (target instanceof Node && masthead.contains(target)) return;
+		setOpen(false);
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && masthead?.classList.contains('is-open')) {
+			setOpen(false);
+			button?.focus();
+		}
+	});
+
+	window.addEventListener('resize', () => {
+		if (window.matchMedia('(min-width: 601px)').matches) setOpen(false);
+	});
+</script>

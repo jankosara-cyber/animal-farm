@@ -6,6 +6,16 @@ import { listPublishedArticles } from '../lib/articles';
 const articles = await listPublishedArticles();
 const title = 'Archív';
 const description = 'Všetky obnovené prenosy uložené v archíve Zvieracej Farmy.';
+
+function recordCount(count: number) {
+	const mod10 = count % 10;
+	const mod100 = count % 100;
+	if (mod10 === 1 && mod100 !== 11) return `${count} záznam`;
+	if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+		return `${count} záznamy`;
+	}
+	return `${count} záznamov`;
+}
 ---
 
 <Base
@@ -18,21 +28,28 @@ const description = 'Všetky obnovené prenosy uložené v archíve Zvieracej Fa
 >
 	<section class="page" aria-labelledby="archive-title">
 		<div class="page__inner">
-			<header class="page__header">
-				<span class="page__kicker">Register</span>
-				<h1 class="page__title" id="archive-title">Archív</h1>
-				<p class="page__dek">
-					{
-						articles.length === 0
-							? 'Zatiaľ žiadne založené záznamy.'
-							: 'Všetky založené záznamy, od najnovších.'
-					}
-				</p>
+			<header class="listing-head">
+				<div>
+					<span class="page__kicker">Register</span>
+					<h1 class="page__title" id="archive-title">Archív</h1>
+					<p class="page__dek">
+						{
+							articles.length === 0
+								? 'Zatiaľ žiadne založené záznamy.'
+								: 'Všetky založené záznamy, od najnovších.'
+						}
+					</p>
+				</div>
+				{
+					articles.length > 0 && (
+						<p class="listing-head__count">{recordCount(articles.length)}</p>
+					)
+				}
 			</header>
 
 			{
 				articles.length > 0 && (
-					<ul class="log-list">
+					<ul class="listing">
 						{articles.map((article) => (
 							<li>
 								<LogCard
@@ -45,6 +62,7 @@ const description = 'Všetky obnovené prenosy uložené v archíve Zvieracej Fa
 									series={article.series ?? undefined}
 									tags={article.tags}
 									imageSrc={article.cover?.src}
+									imageSrcset={article.cover?.srcset}
 									imageAlt={article.cover?.alt}
 									imageWidth={article.cover?.width}
 									imageHeight={article.cover?.height}

@@ -1,14 +1,17 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import { imageSize } from 'image-size';
+import sharp from 'sharp';
 import { tryGetUnpooledSql } from './db.ts';
 
 const outRoot = join(process.cwd(), 'public', 'articles');
 const manifestPath = join(outRoot, 'manifest.json');
+const VARIANT_WIDTHS = [640, 1024] as const;
 
 type ManifestEntry = {
 	width: number;
 	height: number;
+	srcset: string;
 };
 
 async function main() {
@@ -54,12 +57,34 @@ async function main() {
 				: Buffer.from(bytes);
 		await writeFile(join(dir, filename), buffer);
 
+		const stem = basename(filename, extname(filename));
+		const srcsetParts: string[] = [];
+
+		for (const width of VARIANT_WIDTHS) {
+			const variantName = `${stem}-${width}.webp`;
+			const variantPath = join(dir, variantName);
+			try {
+				await sharp(buffer)
+					.resize({
+						width,
+						withoutEnlargement: true,
+					})
+					.webp({ quality: 78 })
+					.toFile(variantPath);
+				srcsetParts.push(`/articles/${slug}/${variantName} ${width}w`);
+			} catch (error) {
+				const message = error instanceof Error ? error.message : String(error);
+				console.warn(`could not write ${slug}/${variantName}: ${message}`);
+			}
+		}
+
 		try {
 			const size = imageSize(buffer);
 			if (size.width && size.height) {
 				manifest[`${slug}/${filename}`] = {
 					width: size.width,
 					height: size.height,
+					srcset: srcsetParts.join(', '),
 				};
 			}
 		} catch (error) {

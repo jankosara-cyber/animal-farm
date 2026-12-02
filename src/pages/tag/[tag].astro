@@ -46,7 +46,7 @@ const { tag, articles } = Astro.props as Props;
 				</p>
 			</header>
 
-			<ul class="log-list">
+			<ul class="listing">
 				{
 					articles.map((article) => (
 						<li>
@@ -60,6 +60,7 @@ const { tag, articles } = Astro.props as Props;
 								series={article.series ?? undefined}
 								tags={article.tags}
 								imageSrc={article.cover?.src}
+								imageSrcset={article.cover?.srcset}
 								imageAlt={article.cover?.alt}
 								imageWidth={article.cover?.width}
 								imageHeight={article.cover?.height}

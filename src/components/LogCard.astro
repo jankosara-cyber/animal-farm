@@ -1,6 +1,4 @@
 ---
-import LogMeta from './LogMeta.astro';
-
 interface Props {
 	href: string;
 	title: string;
@@ -11,6 +9,7 @@ interface Props {
 	series?: string;
 	tags?: string[];
 	imageSrc?: string;
+	imageSrcset?: string | null;
 	imageAlt?: string;
 	imageWidth?: number;
 	imageHeight?: number;
@@ -26,134 +25,213 @@ const {
 	series,
 	tags = [],
 	imageSrc,
+	imageSrcset = null,
 	imageAlt = '',
 	imageWidth = 1024,
 	imageHeight = 576,
 } = Astro.props;
+
+const statusLabels = {
+	intact: 'neporušený',
+	partial: 'čiastočný',
+	corrupted: 'poškodený',
+} as const;
+
+const formattedDate = date.toLocaleDateString('sk-SK', {
+	year: 'numeric',
+	month: 'short',
+	day: 'numeric',
+});
+
+const primaryTag = tags[0];
+const chip = primaryTag ?? series ?? statusLabels[status];
+const chipHref = primaryTag ? `/tag/${primaryTag}` : undefined;
 ---
 
 <article class="log-card">
-	<a class:list={['log-card__link', { 'log-card__link--with-image': imageSrc }]} href={href}>
+	<div class="log-card__media">
 		{
-			imageSrc && (
+			imageSrc ? (
 				<img
-					class="log-card__image"
 					src={imageSrc}
+					srcset={imageSrcset || undefined}
 					alt={imageAlt || title}
 					width={imageWidth}
 					height={imageHeight}
-					sizes="(max-width: 600px) 100vw, 14rem"
+					sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 25rem"
 					loading="lazy"
 					decoding="async"
 				/>
+			) : (
+				<span class="log-card__fallback">{place}</span>
 			)
 		}
-		<div class="log-card__body">
-			<h2 class="log-card__title">{title}</h2>
-			<LogMeta date={date} place={place} status={status} series={series} />
-			<p class="log-card__dek">{description}</p>
+	</div>
+
+	<div class="log-card__body">
+		<div class="log-card__meta">
+			<p class="log-card__date">
+				<time datetime={date.toISOString()}>{formattedDate}</time>
+			</p>
+			{
+				chipHref ? (
+					<a class="log-card__chip" href={chipHref}>
+						{chip}
+					</a>
+				) : (
+					<span class="log-card__chip">{chip}</span>
+				)
+			}
 		</div>
-	</a>
-	{
-		tags.length > 0 && (
-			<ul class="log-card__tags">
-				{tags.map((tag) => (
-					<li>
-						<a class="log-card__tag" href={`/tag/${tag}`}>
-							{tag}
-						</a>
-					</li>
-				))}
-			</ul>
-		)
-	}
+
+		<h2 class="log-card__title">
+			<a href={href}>{title}</a>
+		</h2>
+		<p class="log-card__dek">{description}</p>
+		<p class="log-card__more">Čítať ďalej</p>
+	</div>
 </article>
 
 <style>
 	.log-card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
 		margin: 0;
+		background: var(--color-ash);
 	}
 
-	.log-card__link {
+	.log-card:hover {
+		background: color-mix(in srgb, var(--color-blood) 7%, var(--color-ash));
+	}
+
+	.log-card__media {
+		aspect-ratio: 4 / 3;
+		max-height: 26rem;
+		overflow: hidden;
+		background: color-mix(in srgb, var(--color-olive) 16%, var(--color-ash));
+		border-bottom: 1px solid color-mix(in srgb, var(--color-carbon) 18%, transparent);
+	}
+
+	.log-card__media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.log-card__fallback {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem 1.25rem;
-		align-items: start;
-		padding: 1.35rem 0 0.35rem;
-		text-decoration: none;
-		color: inherit;
-		transition: background-color 160ms ease;
-	}
-
-	.log-card__link--with-image {
-		grid-template-columns: auto minmax(0, 1fr);
-	}
-
-	.log-card__link:hover .log-card__title {
-		color: var(--color-blood);
-	}
-
-	.log-card__image {
-		width: 14rem;
-		height: auto;
-		object-fit: contain;
-		display: block;
-		border: 1px solid color-mix(in srgb, var(--color-olive) 45%, transparent);
-		background: color-mix(in srgb, var(--color-olive) 8%, var(--color-ash));
+		place-items: end start;
+		height: 100%;
+		padding: 0.85rem 1rem;
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
 	}
 
 	.log-card__body {
-		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		gap: 0.7rem;
+		padding: 0.95rem 1.05rem 1.15rem;
+	}
+
+	.log-card__meta {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.log-card__date {
+		margin: 0;
+		padding-top: 0.28em;
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.log-card__chip {
+		position: relative;
+		z-index: 1;
+		flex-shrink: 1;
+		max-width: 11rem;
+		margin: 0;
+		padding: 0.28em 0.55em 0.22em;
+		border: 1px solid color-mix(in srgb, var(--color-carbon) 42%, transparent);
+		color: var(--color-carbon);
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.12em;
+		line-height: 1.25;
+		text-align: center;
+		text-decoration: none;
+		text-transform: uppercase;
+		overflow-wrap: anywhere;
+	}
+
+	a.log-card__chip:hover {
+		border-color: var(--color-blood);
+		color: var(--color-blood);
 	}
 
 	.log-card__title {
-		margin: 0 0 0.55rem;
-		font-size: var(--step-2);
+		margin: 0.1rem 0 0;
+		font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		line-height: 1.12;
+	}
+
+	.log-card__title a {
 		color: var(--color-carbon);
-		transition: color 160ms ease;
+		text-decoration: none;
+	}
+
+	.log-card__title a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.log-card:hover .log-card__title a {
+		color: var(--color-blood);
 	}
 
 	.log-card__dek {
-		margin: 0.75rem 0 0;
-		max-width: 40rem;
-		color: color-mix(in srgb, var(--color-carbon) 78%, var(--color-olive));
+		display: -webkit-box;
+		margin: 0;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		color: color-mix(in srgb, var(--color-carbon) 76%, var(--color-olive));
 		font-family: var(--font-body);
 		font-size: var(--step-0);
-		line-height: 1.55;
+		line-height: 1.5;
 	}
 
-	.log-card__tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.55rem 0.85rem;
-		margin: 0;
-		padding: 0 0 1.1rem;
-		list-style: none;
-	}
-
-	.log-card__tag {
-		font-family: var(--font-mono);
-		font-size: var(--step--1);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		text-decoration: none;
-		color: var(--color-olive);
-		border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 55%, transparent);
-		padding-bottom: 0.08em;
-	}
-
-	.log-card__tag:hover {
+	.log-card__more {
+		margin: auto 0 0;
+		padding-top: 0.85rem;
 		color: var(--color-blood);
-		border-bottom-color: currentColor;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
 	}
 
-	@media (max-width: 600px) {
-		.log-card__link--with-image {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	.log-card__more::after {
+		content: ' →';
+	}
 
-		.log-card__image {
-			width: 100%;
-		}
+	.log-card:hover .log-card__more {
+		text-decoration: underline;
+		text-underline-offset: 0.22em;
 	}
 </style>

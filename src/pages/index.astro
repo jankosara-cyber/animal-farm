@@ -72,6 +72,7 @@ const websiteLd = {
 					alt="Dystopická farma: most, priemysel, propaganda a zákaz vstupu."
 					widths={[640, 1024, 1280]}
 					sizes="100vw"
+					loading="eager"
 					fetchpriority="high"
 				/>
 				<div class="exp-hero__scrim" aria-hidden="true"></div>
@@ -92,7 +93,19 @@ const websiteLd = {
 						</span>
 					</a>
 
-					<nav class="exp-nav" aria-label="Hlavná navigácia">
+					<button
+						class="exp-burger"
+						type="button"
+						aria-expanded="false"
+						aria-controls="exp-menu"
+						aria-label="Otvoriť menu"
+					>
+						<span class="exp-burger__bar" aria-hidden="true"></span>
+						<span class="exp-burger__bar" aria-hidden="true"></span>
+						<span class="exp-burger__bar" aria-hidden="true"></span>
+					</button>
+
+					<nav class="exp-nav" id="exp-menu" aria-label="Hlavná navigácia">
 						<a href="/archive">Príbehy</a>
 						<a href="/about">O farme</a>
 						<a href="/#prikazania">Prikázania</a>
@@ -147,27 +160,17 @@ const websiteLd = {
 			<div class="exp-latest__inner">
 				<header class="exp-latest__header">
 					<div class="exp-latest__intro">
-						<p class="exp-latest__kicker">Záznamy z farmy / 001–∞</p>
 						<h2 id="exp-latest-title" class="exp-latest__title">
 							Posledné <span>príbehy</span>
 						</h2>
-						<p class="exp-latest__sub">Tri najnovšie prenosy</p>
+						<p class="exp-latest__sub">Najnovšie príbehy</p>
 					</div>
 
 					<div class="exp-latest__aside">
 						<p class="exp-latest__quote">
-							Každý príbeh sa stal.<br />
-							Nie vždy presne takto.
+							Každý príbeh je fikcia, ale je možná náhodná podobnosť k Slovenskej
+							Politike.
 						</p>
-						<label class="exp-latest__search">
-							<span class="exp-latest__search-icon" aria-hidden="true">⌕</span>
-							<span class="sr-only">Hľadať v archíve</span>
-							<input
-								type="search"
-								placeholder="Hľadať v archíve"
-								disabled
-							/>
-						</label>
 					</div>
 				</header>
 
@@ -189,6 +192,7 @@ const websiteLd = {
 											<img
 												class="exp-story__image"
 												src={article.cover.src}
+												srcset={article.cover.srcset || undefined}
 												alt={article.cover.alt || article.title}
 												width={article.cover.width}
 												height={article.cover.height}
@@ -321,6 +325,48 @@ const websiteLd = {
 			</div>
 		</footer>
 		</main>
+		<script>
+			const header = document.querySelector<HTMLElement>('.exp-hero__nav');
+			const button = header?.querySelector<HTMLButtonElement>('.exp-burger');
+			const menu = header?.querySelector<HTMLElement>('.exp-nav');
+
+			const setOpen = (open: boolean) => {
+				if (!header || !button) return;
+				header.classList.toggle('is-open', open);
+				button.setAttribute('aria-expanded', String(open));
+				button.setAttribute(
+					'aria-label',
+					open ? 'Zavrieť menu' : 'Otvoriť menu',
+				);
+			};
+
+			button?.addEventListener('click', () => {
+				setOpen(button.getAttribute('aria-expanded') !== 'true');
+			});
+
+			menu?.addEventListener('click', (event) => {
+				const target = event.target;
+				if (target instanceof Element && target.closest('a')) setOpen(false);
+			});
+
+			document.addEventListener('click', (event) => {
+				if (!header?.classList.contains('is-open')) return;
+				const target = event.target;
+				if (target instanceof Node && header.contains(target)) return;
+				setOpen(false);
+			});
+
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && header?.classList.contains('is-open')) {
+					setOpen(false);
+					button?.focus();
+				}
+			});
+
+			window.addEventListener('resize', () => {
+				if (window.matchMedia('(min-width: 601px)').matches) setOpen(false);
+			});
+		</script>
 	</body>
 </html>
 
@@ -372,7 +418,7 @@ const websiteLd = {
 	.exp-latest {
 		width: min(100% - 2.5rem, var(--frame));
 		margin: 0 auto;
-		padding: 2.5rem 1.5rem 2.75rem;
+		padding: clamp(3rem, 8vw, 5.5rem) 1.5rem clamp(3.5rem, 9vw, 6rem);
 		background: #141414;
 	}
 
@@ -598,6 +644,10 @@ const websiteLd = {
 	}
 
 	.exp-footer__top {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0.75rem 0;
 		font-family: 'IBM Plex Mono', monospace;
 		font-size: 0.72rem;
 		letter-spacing: 0.14em;
@@ -624,7 +674,6 @@ const websiteLd = {
 		border-bottom: 1px solid rgb(255 255 255 / 0.14);
 	}
 
-	.exp-latest__kicker,
 	.exp-latest__sub {
 		margin: 0;
 		font-family: 'IBM Plex Mono', monospace;
@@ -635,7 +684,7 @@ const websiteLd = {
 	}
 
 	.exp-latest__title {
-		margin: 0.45rem 0 0.5rem;
+		margin: 0 0 0.5rem;
 		font-size: clamp(2.4rem, 5vw, 3.6rem);
 		font-weight: 700;
 		letter-spacing: 0.02em;
@@ -662,41 +711,6 @@ const websiteLd = {
 		font-size: 0.95rem;
 		line-height: 1.45;
 		color: rgb(255 255 255 / 0.62);
-	}
-
-	.exp-latest__search {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-		width: min(100%, 16rem);
-		padding-bottom: 0.35rem;
-		border-bottom: 1px solid rgb(255 255 255 / 0.28);
-		font-family: 'IBM Plex Mono', monospace;
-		font-size: 0.68rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: rgb(255 255 255 / 0.45);
-	}
-
-	.exp-latest__search-icon {
-		font-size: 0.9rem;
-		line-height: 1;
-	}
-
-	.exp-latest__search input {
-		flex: 1;
-		min-width: 0;
-		border: 0;
-		background: transparent;
-		color: var(--ash);
-		font: inherit;
-		letter-spacing: inherit;
-		text-transform: uppercase;
-		outline: none;
-	}
-
-	.exp-latest__search input::placeholder {
-		color: rgb(255 255 255 / 0.4);
 	}
 
 	.exp-latest__list {
@@ -787,10 +801,13 @@ const websiteLd = {
 	}
 
 	.exp-latest__more a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0.75rem 0;
 		color: var(--ash);
 		text-decoration: none;
 		border-bottom: 1px solid color-mix(in srgb, var(--blood) 70%, transparent);
-		padding-bottom: 0.1em;
 	}
 
 	.exp-latest__more a:hover {
@@ -885,6 +902,50 @@ const websiteLd = {
 		letter-spacing: 0.07em;
 		line-height: 1;
 		text-transform: uppercase;
+	}
+
+	.exp-burger {
+		display: none;
+		grid-area: burger;
+		justify-self: end;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		gap: 5px;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 1px solid rgb(255 255 255 / 0.35);
+		background: rgb(0 0 0 / 0.35);
+		color: #fff;
+		cursor: pointer;
+	}
+
+	.exp-burger:focus-visible {
+		outline: 2px solid #fff;
+		outline-offset: 3px;
+	}
+
+	.exp-burger__bar {
+		display: block;
+		width: 1.15rem;
+		height: 1.5px;
+		background: currentColor;
+		transition:
+			transform 160ms ease,
+			opacity 160ms ease;
+	}
+
+	.exp-hero__nav.is-open .exp-burger__bar:nth-child(1) {
+		transform: translateY(6.5px) rotate(45deg);
+	}
+
+	.exp-hero__nav.is-open .exp-burger__bar:nth-child(2) {
+		opacity: 0;
+	}
+
+	.exp-hero__nav.is-open .exp-burger__bar:nth-child(3) {
+		transform: translateY(-6.5px) rotate(-45deg);
 	}
 
 	.exp-nav {
@@ -1121,11 +1182,44 @@ const websiteLd = {
 			display: none;
 		}
 
+		.exp-burger {
+			display: inline-flex;
+		}
+
 		.exp-hero__nav {
-			grid-template-columns: 1fr;
-			grid-template-areas:
-				'brand'
-				'nav';
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-areas: 'brand burger';
+		}
+
+		.exp-nav {
+			display: none;
+			position: absolute;
+			top: 100%;
+			right: 0;
+			left: 0;
+			grid-area: auto;
+			z-index: 4;
+			flex-direction: column;
+			gap: 0;
+			padding: 0.35rem 0 0.5rem;
+			background: rgb(8 8 8 / 0.94);
+			border-top: 1px solid rgb(255 255 255 / 0.14);
+		}
+
+		.exp-hero__nav.is-open .exp-nav {
+			display: flex;
+		}
+
+		.exp-nav a {
+			display: flex;
+			align-items: center;
+			min-height: 2.75rem;
+			padding: 0.9rem 1.2rem;
+			font-size: 0.78rem;
+		}
+
+		.exp-nav a:hover {
+			background: rgb(255 255 255 / 0.06);
 		}
 
 		.exp-hero__title {

@@ -9,11 +9,13 @@ export type ArticleCover = {
 	alt: string;
 	width: number;
 	height: number;
+	srcset: string | null;
 };
 
 type CoverManifestEntry = {
 	width: number;
 	height: number;
+	srcset?: string;
 };
 
 type CoverManifest = Record<string, CoverManifestEntry>;
@@ -91,6 +93,7 @@ function mapCover(slug: string, cover: CoverRow | string | null): ArticleCover |
 		alt: parsed.alt ?? '',
 		width: sized?.width ?? DEFAULT_COVER_WIDTH,
 		height: sized?.height ?? DEFAULT_COVER_HEIGHT,
+		srcset: sized?.srcset || null,
 	};
 }
 

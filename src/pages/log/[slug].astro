@@ -1,7 +1,6 @@
 ---
-import { marked } from 'marked';
+import { marked, type Tokens } from 'marked';
 import Base from '../../layouts/Base.astro';
-import LogMeta from '../../components/LogMeta.astro';
 import { getPublishedArticle, listPublishedArticleSlugs } from '../../lib/articles';
 
 export async function getStaticPaths() {
@@ -21,11 +20,79 @@ export async function getStaticPaths() {
 }
 
 const { article } = Astro.props;
-const html = await marked.parse(article.body);
+
+function slugify(value: string) {
+	const base =
+		value
+			.normalize('NFD')
+			.replace(/\p{M}/gu, '')
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '') || 'sekcia';
+	return base;
+}
+
+function makeSlugger() {
+	const seen = new Map<string, number>();
+	return (value: string) => {
+		const base = slugify(value);
+		const count = seen.get(base) ?? 0;
+		seen.set(base, count + 1);
+		return count === 0 ? base : `${base}-${count + 1}`;
+	};
+}
+
+const slug = makeSlugger();
+const toc = marked
+	.lexer(article.body)
+	.filter(
+		(token): token is Tokens.Heading =>
+			token.type === 'heading' && token.depth === 2,
+	)
+	.map((token) => ({
+		id: slug(token.text),
+		text: token.text,
+	}));
+
+let headingIndex = 0;
+const renderer = new marked.Renderer();
+renderer.heading = function ({ tokens, depth }) {
+	const inner = this.parser.parseInline(tokens);
+	if (depth !== 2) return `<h${depth}>${inner}</h${depth}>`;
+	const id = toc[headingIndex]?.id ?? `sekcia-${headingIndex + 1}`;
+	headingIndex += 1;
+	return `<h2 id="${id}">${inner}</h2>`;
+};
+
+const rendered = await marked.parse(article.body, { renderer });
+const html = article.cover
+	? rendered.replace(
+			new RegExp(
+				`^\\s*<p>\\s*<img\\b[^>]*\\bsrc="${article.cover.src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>\\s*</p>\\s*`,
+				'i',
+			),
+			'',
+		)
+	: rendered;
 const site = Astro.site ?? new URL(Astro.url.origin);
+const pageUrl = new URL(`/log/${article.slug}`, site).href;
 const imageUrl = article.cover
 	? new URL(article.cover.src, site).href
 	: new URL('/hero.jpg', site).href;
+const shareText = encodeURIComponent(article.title);
+const shareHref = encodeURIComponent(pageUrl);
+
+const statusLabels = {
+	intact: 'Neporušený',
+	partial: 'Čiastočný',
+	corrupted: 'Poškodený',
+} as const;
+
+const formattedDate = article.publishedAt.toLocaleDateString('sk-SK', {
+	year: 'numeric',
+	month: 'long',
+	day: 'numeric',
+});
 
 const articleLd = {
 	'@type': 'Article',
@@ -54,73 +121,397 @@ const articleLd = {
 		{ name: article.title, path: `/log/${article.slug}` },
 	]}
 >
-	<article class="page log-page">
-		<div class="page__inner">
-			<header class="page__header log-page__header">
-				<span class="page__kicker">{article.series ?? 'Prenos'}</span>
-				<h1 class="page__title">{article.title}</h1>
-				<LogMeta
-					date={article.publishedAt}
-					place={article.place}
-					status={article.status}
-				/>
+	<article class="log">
+		<header class="log__intro">
+			<span class="log__kicker">{article.series ?? 'Prenos'}</span>
+			<h1 class="log__title">{article.title}</h1>
+			<p class="log__dek">{article.description}</p>
+		</header>
+
+		{
+			article.cover && (
+				<figure class="log__hero">
+					<img
+						src={article.cover.src}
+						srcset={article.cover.srcset || undefined}
+						alt={article.cover.alt || article.title}
+						width={article.cover.width}
+						height={article.cover.height}
+						sizes="(max-width: 720px) 100vw, 40rem"
+						decoding="async"
+					/>
+				</figure>
+			)
+		}
+
+		<div class="log__grid">
+			<aside class="log__rail">
+				<p class="log__label" id="log-share-label">Zdieľať</p>
+				<ul class="log__share" aria-labelledby="log-share-label">
+					<li>
+						<a
+							href={`https://www.facebook.com/sharer/sharer.php?u=${shareHref}`}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Zdieľať na Facebooku"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path
+									fill="currentColor"
+									d="M14.5 8.5V6.8c0-.7.5-1 1.1-1H17V3h-2.2C12.2 3 11 4.4 11 6.6v1.9H9v2.7h2V21h3.5v-9.8h2.3l.4-2.7h-2.7z"
+								></path>
+							</svg>
+						</a>
+					</li>
+					<li>
+						<a
+							href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareHref}`}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Zdieľať na LinkedIne"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path
+									fill="currentColor"
+									d="M6.7 9.3H4V20h2.7V9.3zM5.3 4C4.4 4 3.7 4.7 3.7 5.6S4.4 7.2 5.3 7.2 7 6.5 7 5.6 6.3 4 5.3 4zM20 20h-2.7v-5.6c0-1.6-.6-2.6-2-2.6-1 0-1.6.7-1.9 1.4-.1.2-.1.6-.1.9V20H10.6s.1-9.3 0-10.7h2.7v1.8c.4-.6 1.2-1.6 3-1.6 2.2 0 3.7 1.4 3.7 4.5V20z"
+								></path>
+							</svg>
+						</a>
+					</li>
+					<li>
+						<a
+							href={`https://twitter.com/intent/tweet?url=${shareHref}&text=${shareText}`}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Zdieľať na X"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path
+									fill="currentColor"
+									d="M16.7 4h2.5l-5.5 6.3L20.5 20h-4.8l-3.8-4.9L7.6 20H5.1l5.9-6.7L4 4h4.9l3.4 4.5L16.7 4zm-.9 14.4h1.4L8.3 5.5H6.8l9 12.9z"
+								></path>
+							</svg>
+						</a>
+					</li>
+					<li>
+						<button type="button" data-copy-link aria-label="Kopírovať odkaz">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.8"
+									stroke-linecap="round"
+									d="M10 13a5 5 0 0 0 7.1.1l2.1-2.1a5 5 0 0 0-7.1-7.1L10.8 5.2"
+								></path>
+								<path
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.8"
+									stroke-linecap="round"
+									d="M14 11a5 5 0 0 0-7.1-.1L4.8 13a5 5 0 0 0 7.1 7.1l1.2-1.3"
+								></path>
+							</svg>
+						</button>
+					</li>
+				</ul>
+
 				{
-					article.tags.length > 0 && (
-						<ul class="log-page__tags">
-							{article.tags.map((tag) => (
-								<li>
-									<a class="log-page__tag" href={`/tag/${tag}`}>
-										{tag}
-									</a>
-								</li>
-							))}
-						</ul>
+					toc.length > 0 && (
+						<nav aria-label="Obsah">
+							<p class="log__label" id="log-toc-label">
+								Obsah
+							</p>
+							<ol class="log__toc" aria-labelledby="log-toc-label">
+								{toc.map((item, index) => (
+									<li>
+										<a href={`#${item.id}`}>
+											<span>{String(index + 1).padStart(2, '0')}</span>
+											{item.text}
+										</a>
+									</li>
+								))}
+							</ol>
+						</nav>
 					)
 				}
-			</header>
+			</aside>
 
-			<div class="prose" set:html={html} />
+			<div class="log__main">
+				<div class="prose log__body" set:html={html} />
+				<p class="log__back">
+					<a href="/archive">Späť do archívu</a>
+				</p>
+			</div>
 
-			<p class="log-page__back">
-				<a href="/archive">Späť do archívu</a>
-			</p>
+			<aside class="log__rail log__rail--facts">
+				<p class="log__label">Detaily</p>
+				<dl class="log__facts">
+					<div>
+						<dt>Dátum</dt>
+						<dd>
+							<time datetime={article.publishedAt.toISOString()}>{formattedDate}</time>
+						</dd>
+					</div>
+					<div>
+						<dt>Miesto</dt>
+						<dd>{article.place}</dd>
+					</div>
+					<div>
+						<dt>Stav</dt>
+						<dd class:list={['log__status', `log__status--${article.status}`]}>
+							{statusLabels[article.status]}
+						</dd>
+					</div>
+					{
+						article.series && (
+							<div>
+								<dt>Séria</dt>
+								<dd>{article.series}</dd>
+							</div>
+						)
+					}
+					{
+						article.tags.length > 0 && (
+							<div>
+								<dt>Značky</dt>
+								<dd>
+									<ul class="log__tags">
+										{article.tags.map((tag) => (
+											<li>
+												<a href={`/tag/${tag}`}>{tag}</a>
+											</li>
+										))}
+									</ul>
+								</dd>
+							</div>
+						)
+					}
+				</dl>
+			</aside>
 		</div>
 	</article>
 </Base>
 
+<script>
+	const copyText = async (value: string) => {
+		try {
+			await navigator.clipboard.writeText(value);
+			return true;
+		} catch {
+			const field = document.createElement('textarea');
+			field.value = value;
+			field.setAttribute('readonly', '');
+			field.style.position = 'fixed';
+			field.style.left = '-9999px';
+			document.body.append(field);
+			field.select();
+			const copied = document.execCommand('copy');
+			field.remove();
+			return copied;
+		}
+	};
+
+	const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+	copyButton?.addEventListener('click', async () => {
+		const copied = await copyText(window.location.href);
+		copyButton.dataset.copied = copied ? 'true' : 'false';
+		copyButton.setAttribute(
+			'aria-label',
+			copied ? 'Odkaz skopírovaný' : 'Odkaz sa nepodarilo skopírovať',
+		);
+		window.setTimeout(() => {
+			delete copyButton.dataset.copied;
+			copyButton.setAttribute('aria-label', 'Kopírovať odkaz');
+		}, 1800);
+	});
+
+	const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.log__toc a')];
+	const sections = tocLinks
+		.map((link) => {
+			const id = link.getAttribute('href')?.slice(1);
+			return id ? document.getElementById(id) : null;
+		})
+		.filter((section): section is HTMLElement => section !== null);
+
+	if (tocLinks.length > 0 && sections.length > 0) {
+		const setCurrent = (id: string) => {
+			for (const link of tocLinks) {
+				const current = link.getAttribute('href') === `#${id}`;
+				link.classList.toggle('is-current', current);
+				if (current) link.setAttribute('aria-current', 'true');
+				else link.removeAttribute('aria-current');
+			}
+		};
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const visible = entries
+					.filter((entry) => entry.isIntersecting)
+					.sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+				if (visible?.target.id) setCurrent(visible.target.id);
+			},
+			{ rootMargin: '-15% 0px -55% 0px', threshold: [0.1, 0.4, 0.8] },
+		);
+
+		for (const section of sections) observer.observe(section);
+		setCurrent(sections[0].id);
+	}
+</script>
+
 <style>
-	.log-page__header :global(.log-meta) {
-		margin-top: 1rem;
+	.log {
+		padding-bottom: 4.5rem;
 	}
 
-	.log-page__tags {
+	.log__intro {
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: clamp(2.5rem, 6vw, 4.25rem) var(--page-gutter) 2.25rem;
+		text-align: center;
+	}
+
+	.log__kicker {
+		display: block;
+		margin-bottom: 1rem;
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+	}
+
+	.log__title {
+		font-size: clamp(2.15rem, 4.6vw, 3.35rem);
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	.log__dek {
+		max-width: 34rem;
+		margin: 1.15rem auto 0;
+		color: var(--color-olive);
+		font-size: var(--step-1);
+		line-height: 1.55;
+	}
+
+	.log__hero {
+		max-width: 76rem;
+		margin: 0.4rem auto 0;
+		padding: 0 var(--page-gutter);
+	}
+
+	.log__hero img {
+		width: 100%;
+		height: auto;
+	}
+
+	.log__grid {
+		max-width: 76rem;
+		margin: 0 auto;
+		padding: clamp(2.25rem, 5vw, 3.25rem) var(--page-gutter) 0;
+		display: grid;
+		grid-template-columns: 9.75rem minmax(0, 1fr) 15.5rem;
+		justify-content: center;
+		gap: 2.5rem clamp(1.75rem, 3vw, 3rem);
+		align-items: start;
+	}
+
+	.log__rail {
+		position: sticky;
+		top: 1.5rem;
+	}
+
+	.log__label {
+		margin: 0 0 0.85rem;
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.log__share {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.55rem 0.85rem;
-		margin: 1rem 0 0;
+		gap: 0.45rem;
+		margin: 0 0 2rem;
 		padding: 0;
 		list-style: none;
 	}
 
-	.log-page__tag {
-		font-family: var(--font-mono);
-		font-size: var(--step--1);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+	.log__share a,
+	.log__share button {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		border: 1px solid color-mix(in srgb, var(--color-olive) 55%, transparent);
+		background: transparent;
+		color: var(--color-carbon);
+		cursor: pointer;
 		text-decoration: none;
-		color: var(--color-olive);
-		border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 55%, transparent);
-		padding-bottom: 0.08em;
 	}
 
-	.log-page__tag:hover {
+	.log__share a:hover,
+	.log__share button:hover,
+	.log__share button[data-copied='true'] {
 		color: var(--color-blood);
-		border-bottom-color: currentColor;
+		border-color: var(--color-blood);
 	}
 
-	.log-page__back {
+	.log__share svg {
+		width: 0.95rem;
+		height: 0.95rem;
+	}
+
+	.log__toc {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.log__toc a {
+		display: grid;
+		grid-template-columns: 1.7rem minmax(0, 1fr);
+		gap: 0.35rem;
+		padding: 0.42rem 0;
+		color: var(--color-carbon);
+		font-size: 0.98rem;
+		line-height: 1.35;
+		text-decoration: none;
+	}
+
+	.log__toc a span {
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.04em;
+		padding-top: 0.28rem;
+	}
+
+	.log__toc a:hover,
+	.log__toc a.is-current {
+		color: var(--color-blood);
+	}
+
+	.log__body {
+		max-width: none;
+	}
+
+	.log__body :global(h2) {
+		font-size: clamp(1.45rem, 2vw, 1.85rem);
+		margin: 2.6rem 0 0.85rem;
+		scroll-margin-top: 1.25rem;
+	}
+
+	.log__body :global(h2:first-child) {
+		margin-top: 0;
+	}
+
+	.log__back {
 		margin: 3rem 0 0;
-		padding-top: 1.5rem;
+		padding-top: 1.35rem;
 		border-top: 1px solid color-mix(in srgb, var(--color-olive) 40%, transparent);
 		font-family: var(--font-mono);
 		font-size: var(--step--1);
@@ -128,9 +519,103 @@ const articleLd = {
 		text-transform: uppercase;
 	}
 
-	.log-page__back a {
+	.log__back a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0.75rem 0;
+		color: var(--color-carbon);
 		text-decoration: none;
 		border-bottom: 1px solid currentColor;
-		padding-bottom: 0.1em;
+	}
+
+	.log__back a:hover {
+		color: var(--color-blood);
+	}
+
+	.log__facts {
+		margin: 0;
+	}
+
+	.log__facts > div {
+		display: grid;
+		grid-template-columns: 4.6rem minmax(0, 1fr);
+		gap: 0.75rem;
+		align-items: baseline;
+		padding: 0.7rem 0;
+		border-top: 1px solid color-mix(in srgb, var(--color-olive) 35%, transparent);
+	}
+
+	.log__facts > div:last-child {
+		border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 35%, transparent);
+	}
+
+	.log__facts dt {
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.log__facts dd {
+		margin: 0;
+		font-size: 0.98rem;
+		line-height: 1.4;
+		text-wrap: balance;
+	}
+
+	.log__status--partial {
+		color: color-mix(in srgb, var(--color-blood) 75%, var(--color-carbon));
+	}
+
+	.log__status--corrupted {
+		color: var(--color-blood);
+	}
+
+	.log__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 0.7rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.log__tags a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0.75rem 0;
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		text-decoration: none;
+		border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 55%, transparent);
+	}
+
+	.log__tags a:hover {
+		color: var(--color-blood);
+		border-bottom-color: currentColor;
+	}
+
+	@media (max-width: 980px) {
+		.log__grid {
+			grid-template-columns: minmax(0, 40rem);
+		}
+
+		.log__rail {
+			position: static;
+		}
+
+		.log__rail--facts {
+			padding-top: 0.5rem;
+		}
+
+		.log__hero img {
+			height: auto;
+		}
 	}
 </style>

@@ -29,6 +29,7 @@
     "gray-matter": "^4.0.3",
     "image-size": "^2.3.0",
     "marked": "^18.4.0",
+    "sharp": "^0.35.6",
     "ws": "^8.23.1"
   },
   "devDependencies": {
