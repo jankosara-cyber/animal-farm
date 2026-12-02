@@ -1,0 +1,1117 @@
+---
+import { getCollection } from 'astro:content';
+import '@fontsource/oswald/latin-400.css';
+import '@fontsource/oswald/latin-500.css';
+import '@fontsource/oswald/latin-600.css';
+import '@fontsource/oswald/latin-700.css';
+import '@fontsource/oswald/latin-ext-400.css';
+import '@fontsource/oswald/latin-ext-500.css';
+import '@fontsource/oswald/latin-ext-600.css';
+import '@fontsource/oswald/latin-ext-700.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+import '@fontsource/source-serif-4/latin-400.css';
+import '@fontsource/source-serif-4/latin-ext-400.css';
+
+const tickerItems = [
+	'Pravda je vecou výkladu',
+	'Krmivo je vecou prídelu',
+	'Pamäť je nežiaduca',
+];
+
+const statusLabels = {
+	intact: 'neporušený',
+	partial: 'čiastočný',
+	corrupted: 'poškodený',
+} as const;
+
+const latest = (await getCollection('logs'))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
+---
+
+<!doctype html>
+<html lang="sk">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="description"
+			content="Fiktívna kronika jednej farmy. Satirické príbehy o moci, pamäti a absurdite."
+		/>
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link
+			rel="alternate"
+			type="application/rss+xml"
+			title="Zvieracia Farma"
+			href="/rss.xml"
+		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Zvieracia Farma" />
+		<meta property="og:title" content="Zvieracia Farma" />
+		<meta
+			property="og:description"
+			content="Fiktívna kronika jednej farmy. Satirické príbehy o moci, pamäti a absurdite."
+		/>
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content="Zvieracia Farma" />
+		<meta
+			name="twitter:description"
+			content="Fiktívna kronika jednej farmy. Satirické príbehy o moci, pamäti a absurdite."
+		/>
+		<title>Zvieracia Farma</title>
+	</head>
+	<body class="exp" id="top">
+		<div class="exp-topbar">
+			<span
+				>Fiktívna kronika jednej farmy, ktorá nemá nič spoločné so Slovenskou
+				Politikou!</span
+			>
+		</div>
+
+		<div class="exp-frame">
+			<section class="exp-hero" aria-labelledby="exp-hero-title">
+				<img
+					class="exp-hero__image"
+					src="/hero.jpg"
+					alt="Dystopická farma: most, priemysel, propaganda a zákaz vstupu."
+					width="1024"
+					height="409"
+					fetchpriority="high"
+					decoding="async"
+				/>
+				<div class="exp-hero__scrim" aria-hidden="true"></div>
+
+				<header class="exp-hero__nav">
+					<a class="exp-brand" href="/">
+						<img
+							class="exp-brand__mark"
+							src="/logo.jpg"
+							alt=""
+							width="56"
+							height="56"
+						/>
+						<span class="exp-brand__text">
+							<span>Zvieracia</span>
+							<span>Farma</span>
+						</span>
+					</a>
+
+					<nav class="exp-nav" aria-label="Hlavná navigácia">
+						<a href="/archive">Príbehy</a>
+						<a href="/about">O farme</a>
+						<a href="/about">Prikázania</a>
+					</nav>
+
+					<p class="exp-status">
+						<span class="exp-status__dot" aria-hidden="true"></span>
+						Farma je v prevádzke
+					</p>
+				</header>
+
+				<p class="exp-hero__rail" aria-hidden="true">
+					Strana 1 / Pokračovanie / 12
+				</p>
+
+				<div class="exp-hero__copy">
+					<h1 id="exp-hero-title" class="exp-hero__title">
+						<span class="exp-hero__title-line">Všetky zvieratá</span>
+						<span class="exp-hero__title-line">
+							sú si <span class="exp-hero__title-accent">rovné.</span>
+						</span>
+					</h1>
+					<p class="exp-hero__dek">Niektoré však stoja bližšie ku korytu.</p>
+					<div class="exp-hero__actions">
+						<a class="exp-hero__cta" href="/archive">
+							Vstúpiť na farmu
+							<span aria-hidden="true">↗</span>
+						</a>
+					</div>
+				</div>
+			</section>
+
+			<footer class="exp-ticker" aria-label="Bežiaci pás">
+				<div class="exp-ticker__track">
+					{
+						[...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map(
+							(item) => (
+								<span class="exp-ticker__item">
+									{item}
+									<span class="exp-ticker__star" aria-hidden="true">
+										★
+									</span>
+								</span>
+							),
+						)
+					}
+				</div>
+			</footer>
+		</div>
+
+		<section class="exp-latest" aria-labelledby="exp-latest-title">
+			<div class="exp-latest__inner">
+				<header class="exp-latest__header">
+					<div class="exp-latest__intro">
+						<p class="exp-latest__kicker">Záznamy z farmy / 001–∞</p>
+						<h2 id="exp-latest-title" class="exp-latest__title">
+							Posledné <span>príbehy</span>
+						</h2>
+						<p class="exp-latest__sub">Tri najnovšie prenosy</p>
+					</div>
+
+					<div class="exp-latest__aside">
+						<p class="exp-latest__quote">
+							Každý príbeh sa stal.<br />
+							Nie vždy presne takto.
+						</p>
+						<label class="exp-latest__search">
+							<span class="exp-latest__search-icon" aria-hidden="true">⌕</span>
+							<span class="sr-only">Hľadať v archíve</span>
+							<input
+								type="search"
+								placeholder="Hľadať v archíve"
+								disabled
+							/>
+						</label>
+					</div>
+				</header>
+
+				<ul class="exp-latest__list">
+					{
+						latest.map((log) => {
+							const formattedDate = log.data.date.toLocaleDateString('sk-SK', {
+								year: 'numeric',
+								month: 'short',
+								day: 'numeric',
+							});
+							return (
+								<li>
+									<a class="exp-story" href={`/log/${log.id}`}>
+										<h3 class="exp-story__title">{log.data.title}</h3>
+										<p class="exp-story__meta">
+											<time datetime={log.data.date.toISOString()}>
+												{formattedDate}
+											</time>
+											<span aria-hidden="true">·</span>
+											<span>{log.data.place}</span>
+											<span aria-hidden="true">·</span>
+											<span class={`exp-story__status exp-story__status--${log.data.status}`}>
+												{statusLabels[log.data.status]}
+											</span>
+											{log.data.series && (
+												<>
+													<span aria-hidden="true">·</span>
+													<span>{log.data.series}</span>
+												</>
+											)}
+										</p>
+										<p class="exp-story__dek">{log.data.description}</p>
+									</a>
+								</li>
+							);
+						})
+					}
+				</ul>
+
+				<p class="exp-latest__more">
+					<a href="/archive">Celý archív →</a>
+				</p>
+			</div>
+		</section>
+
+		<section class="exp-about" aria-labelledby="exp-about-title">
+			<div class="exp-about__inner">
+				<header class="exp-about__header">
+					<p class="exp-about__kicker">O tomto mieste</p>
+					<h2 id="exp-about-title" class="exp-about__title">
+						<span class="exp-about__title-line">Farma si</span>
+						<span class="exp-about__title-accent">pamätá.</span>
+					</h2>
+				</header>
+
+				<div class="exp-about__body">
+					<p>
+						Za plotom stojí farma, na ktorej sa prikázania prepisujú rýchlejšie
+						než sa na ne stihne usadiť prach. Prasatá rokujú, kone pracujú, ovce
+						prikyvujú. A jedna veverička všetko pozoruje zo stromu.
+					</p>
+					<p>
+						Toto nie je spravodajstvo. Toto sú satirické poviedky o moci, pamäti
+						a absurdite — inšpirované rozpoznateľnými udalosťami skutočného
+						sveta.
+					</p>
+					<p class="exp-about__sign">— Zápisky zo stromu</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="exp-laws" aria-labelledby="exp-laws-title">
+			<div class="exp-laws__inner">
+				<p class="exp-laws__kicker">Vytesané do steny maštale</p>
+				<h2 id="exp-laws-title" class="exp-laws__title">Prikázania</h2>
+
+				<ol class="exp-laws__list">
+					<li class="exp-law">
+						<span class="exp-law__num" aria-hidden="true">01</span>
+						<p class="exp-law__text">Kto vlastní koryto, určuje pravdu.</p>
+						<span class="exp-law__tag">Neoficiálne</span>
+					</li>
+					<li class="exp-law">
+						<span class="exp-law__num" aria-hidden="true">02</span>
+						<p class="exp-law__text">Každé pravidlo platí. Kým neprekáža.</p>
+						<span class="exp-law__tag">Neoficiálne</span>
+					</li>
+					<li class="exp-law">
+						<span class="exp-law__num" aria-hidden="true">03</span>
+						<p class="exp-law__text">
+							Zajtra si nikto nebude pamätať, čo platilo včera.
+						</p>
+						<span class="exp-law__tag">Neoficiálne</span>
+					</li>
+				</ol>
+
+				<p class="exp-laws__note">
+					Tieto vety sú dekoratívne motto webu, nie záväzné prikázania
+					literárneho sveta.
+				</p>
+			</div>
+		</section>
+
+		<footer class="exp-footer">
+			<div class="exp-footer__inner">
+				<a class="exp-footer__brand" href="/">
+					<img
+						class="exp-footer__logo"
+						src="/logo.jpg"
+						alt=""
+						width="48"
+						height="48"
+					/>
+					<span class="exp-footer__name">
+						Zvieracia Farma<span class="exp-footer__dot" aria-hidden="true"
+							>.</span
+						>
+					</span>
+				</a>
+
+				<div class="exp-footer__copy">
+					<p class="exp-footer__tag">Fikcia, ktorá znie povedome.</p>
+					<p class="exp-footer__dek">
+						Literárna satira. Fiktívne dialógy a scény. Faktické poznámky pri
+						príbehoch vysvetľujú ich predlohu.
+					</p>
+				</div>
+
+				<a class="exp-footer__top" href="#top">Hore ↑</a>
+			</div>
+		</footer>
+	</body>
+</html>
+
+<style is:global>
+	.exp *,
+	.exp *::before,
+	.exp *::after {
+		box-sizing: border-box;
+	}
+
+	.exp {
+		--blood: #c04532;
+		--ash: #f3f0e8;
+		--muted: #c8c2b6;
+		--frame: 72rem;
+
+		margin: 0;
+		min-height: 100svh;
+		background: #141414;
+		color: var(--ash);
+		font-family: 'Oswald', sans-serif;
+	}
+
+	.exp a {
+		color: inherit;
+	}
+
+	.exp-frame {
+		width: min(100% - 2.5rem, var(--frame));
+		margin: 0 auto;
+		background: #0f0f0f;
+		box-shadow:
+			0 0 0 1px rgb(255 255 255 / 0.1),
+			0 28px 80px rgb(0 0 0 / 0.55);
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.exp-latest {
+		width: min(100% - 2.5rem, var(--frame));
+		margin: 0 auto;
+		padding: 2.5rem 1.5rem 2.75rem;
+		background: #141414;
+	}
+
+	.exp-about {
+		margin-top: 0;
+		padding: clamp(3rem, 8vw, 5.5rem) clamp(1.25rem, 4vw, 2.5rem)
+			clamp(3.5rem, 9vw, 6rem);
+		background: var(--ash);
+		color: #121512;
+	}
+
+	.exp-about__inner {
+		width: min(100%, var(--frame));
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: start;
+	}
+
+	.exp-about__kicker {
+		margin: 0 0 0.85rem;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.72rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--blood);
+	}
+
+	.exp-about__title {
+		margin: 0;
+		font-size: clamp(3rem, 7vw, 5.25rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.12;
+		text-transform: uppercase;
+		color: #121512;
+	}
+
+	.exp-about__title-line,
+	.exp-about__title-accent {
+		display: block;
+	}
+
+	.exp-about__title-accent {
+		color: var(--blood);
+	}
+
+	.exp-about__body {
+		padding-top: 0.35rem;
+		font-family: 'Source Serif 4', Georgia, serif;
+		font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+		line-height: 1.65;
+	}
+
+	.exp-about__body p {
+		margin: 0 0 1.15em;
+		max-width: 36rem;
+	}
+
+	.exp-about__body p:last-child {
+		margin-bottom: 0;
+	}
+
+	.exp-about__sign {
+		margin-top: 1.75rem !important;
+		font-family: 'IBM Plex Mono', monospace !important;
+		font-size: 0.72rem !important;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--blood);
+	}
+
+	.exp-laws {
+		padding: clamp(3rem, 7vw, 4.75rem) clamp(1.25rem, 4vw, 2.5rem)
+			clamp(3.25rem, 8vw, 5rem);
+		background:
+			radial-gradient(ellipse at top left, rgb(192 69 50 / 0.07), transparent 45%),
+			#121212;
+		color: var(--ash);
+		border-top: 1px solid rgb(255 255 255 / 0.06);
+	}
+
+	.exp-laws__inner {
+		width: min(100%, var(--frame));
+		margin: 0 auto;
+	}
+
+	.exp-laws__kicker {
+		margin: 0 0 0.65rem;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.68rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.42);
+	}
+
+	.exp-laws__title {
+		margin: 0 0 2rem;
+		font-size: clamp(2.5rem, 5vw, 3.75rem);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		line-height: 1;
+		text-transform: uppercase;
+		color: var(--ash);
+	}
+
+	.exp-laws__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid rgb(255 255 255 / 0.14);
+	}
+
+	.exp-law {
+		display: grid;
+		grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+		gap: 1rem 1.25rem;
+		align-items: baseline;
+		padding: 1.35rem 0;
+		border-bottom: 1px solid rgb(255 255 255 / 0.14);
+	}
+
+	.exp-law__num {
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.85rem;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		color: var(--blood);
+	}
+
+	.exp-law__text {
+		margin: 0;
+		font-family: 'Source Serif 4', Georgia, serif;
+		font-size: clamp(1.15rem, 2vw, 1.45rem);
+		line-height: 1.4;
+		color: var(--ash);
+	}
+
+	.exp-law__tag {
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.62rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.38);
+		white-space: nowrap;
+	}
+
+	.exp-laws__note {
+		margin: 1.75rem 0 0;
+		max-width: 36rem;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.68rem;
+		letter-spacing: 0.06em;
+		line-height: 1.55;
+		color: rgb(255 255 255 / 0.38);
+	}
+
+	.exp-footer {
+		padding: clamp(3.25rem, 7vw, 4.5rem) clamp(1.25rem, 4vw, 2.5rem)
+			clamp(3.5rem, 7.5vw, 4.75rem);
+		background: #0e0e0e;
+		border-top: 1px solid rgb(255 255 255 / 0.08);
+		color: var(--ash);
+	}
+
+	.exp-footer__inner {
+		width: min(100%, var(--frame));
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 1.5rem 2.5rem;
+		align-items: center;
+	}
+
+	.exp-footer__brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		text-decoration: none;
+	}
+
+	.exp-footer__logo {
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: 50%;
+		object-fit: cover;
+		flex-shrink: 0;
+	}
+
+	.exp-footer__name {
+		font-size: 1.15rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		line-height: 1;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.exp-footer__dot {
+		color: var(--blood);
+	}
+
+	.exp-footer__copy {
+		max-width: 28rem;
+	}
+
+	.exp-footer__tag {
+		margin: 0 0 0.4rem;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.68rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.78);
+	}
+
+	.exp-footer__dek {
+		margin: 0;
+		font-family: 'Source Serif 4', Georgia, serif;
+		font-size: 0.92rem;
+		line-height: 1.5;
+		color: rgb(255 255 255 / 0.55);
+	}
+
+	.exp-footer__top {
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.72rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: rgb(255 255 255 / 0.7);
+		white-space: nowrap;
+	}
+
+	.exp-footer__top:hover {
+		color: var(--blood);
+	}
+
+	.exp-latest__inner {
+		max-width: 100%;
+	}
+
+	.exp-latest__header {
+		display: grid;
+		grid-template-columns: 1fr minmax(12rem, 18rem);
+		gap: 1.5rem 2rem;
+		align-items: end;
+		padding-bottom: 1.35rem;
+		border-bottom: 1px solid rgb(255 255 255 / 0.14);
+	}
+
+	.exp-latest__kicker,
+	.exp-latest__sub {
+		margin: 0;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.68rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.45);
+	}
+
+	.exp-latest__title {
+		margin: 0.45rem 0 0.5rem;
+		font-size: clamp(2.4rem, 5vw, 3.6rem);
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		line-height: 0.95;
+		text-transform: uppercase;
+		color: var(--ash);
+	}
+
+	.exp-latest__title span {
+		color: var(--blood);
+	}
+
+	.exp-latest__aside {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 1.25rem;
+		text-align: right;
+	}
+
+	.exp-latest__quote {
+		margin: 0;
+		font-family: 'Source Serif 4', Georgia, serif;
+		font-size: 0.95rem;
+		line-height: 1.45;
+		color: rgb(255 255 255 / 0.62);
+	}
+
+	.exp-latest__search {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		width: min(100%, 16rem);
+		padding-bottom: 0.35rem;
+		border-bottom: 1px solid rgb(255 255 255 / 0.28);
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.68rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.45);
+	}
+
+	.exp-latest__search-icon {
+		font-size: 0.9rem;
+		line-height: 1;
+	}
+
+	.exp-latest__search input {
+		flex: 1;
+		min-width: 0;
+		border: 0;
+		background: transparent;
+		color: var(--ash);
+		font: inherit;
+		letter-spacing: inherit;
+		text-transform: uppercase;
+		outline: none;
+	}
+
+	.exp-latest__search input::placeholder {
+		color: rgb(255 255 255 / 0.4);
+	}
+
+	.exp-latest__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.exp-latest__list > li {
+		border-bottom: 1px solid rgb(255 255 255 / 0.1);
+	}
+
+	.exp-story {
+		display: block;
+		padding: 1.4rem 0;
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.exp-story:hover .exp-story__title {
+		color: var(--blood);
+	}
+
+	.exp-story__title {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ash);
+		transition: color 160ms ease;
+	}
+
+	.exp-story__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 0.5rem;
+		margin: 0;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.68rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.42);
+	}
+
+	.exp-story__status--partial {
+		color: color-mix(in srgb, var(--blood) 70%, white);
+	}
+
+	.exp-story__status--corrupted {
+		color: var(--blood);
+	}
+
+	.exp-story__dek {
+		margin: 0.7rem 0 0;
+		max-width: 42rem;
+		font-family: 'Source Serif 4', Georgia, serif;
+		font-size: 1rem;
+		line-height: 1.55;
+		color: rgb(255 255 255 / 0.68);
+	}
+
+	.exp-latest__more {
+		margin: 1.5rem 0 0;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.72rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.exp-latest__more a {
+		color: var(--ash);
+		text-decoration: none;
+		border-bottom: 1px solid color-mix(in srgb, var(--blood) 70%, transparent);
+		padding-bottom: 0.1em;
+	}
+
+	.exp-latest__more a:hover {
+		color: var(--blood);
+	}
+
+	.exp-topbar {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		width: 100%;
+		padding: 0.48rem clamp(1.2rem, 4vw, 2.5rem);
+		background: var(--blood);
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.66rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.exp-hero {
+		position: relative;
+		isolation: isolate;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		min-height: 30rem;
+		overflow: hidden;
+		color: var(--ash);
+	}
+
+	.exp-hero__image {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 48% 38%;
+	}
+
+	.exp-hero__scrim {
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(
+				90deg,
+				rgb(0 0 0 / 0.82) 0%,
+				rgb(0 0 0 / 0.52) 32%,
+				rgb(0 0 0 / 0.15) 58%,
+				transparent 75%
+			),
+			linear-gradient(
+				180deg,
+				rgb(0 0 0 / 0.5) 0%,
+				transparent 24%,
+				transparent 58%,
+				rgb(0 0 0 / 0.55) 100%
+			);
+		pointer-events: none;
+	}
+
+	.exp-hero__nav {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 3;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: 1rem;
+		padding: 1rem 1.2rem;
+	}
+
+	.exp-brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.85rem;
+		text-decoration: none;
+		justify-self: start;
+	}
+
+	.exp-brand__mark {
+		width: 3.75rem;
+		height: 3.75rem;
+		border-radius: 50%;
+		object-fit: cover;
+		flex-shrink: 0;
+	}
+
+	.exp-brand__text {
+		display: flex;
+		flex-direction: column;
+		font-size: 1.45rem;
+		font-weight: 700;
+		letter-spacing: 0.07em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.exp-nav {
+		display: flex;
+		gap: 1.4rem;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.68rem;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.exp-nav a {
+		color: rgb(255 255 255 / 0.88);
+		text-decoration: none;
+	}
+
+	.exp-nav a:hover {
+		color: #fff;
+	}
+
+	.exp-status {
+		justify-self: end;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.64rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.75);
+		white-space: nowrap;
+	}
+
+	.exp-status__dot {
+		width: 0.4rem;
+		height: 0.4rem;
+		border-radius: 50%;
+		background: #6faf45;
+		box-shadow: 0 0 0 3px rgb(111 175 69 / 0.25);
+	}
+
+	.exp-hero__rail {
+		position: absolute;
+		z-index: 2;
+		top: 52%;
+		right: 0.75rem;
+		margin: 0;
+		transform: translateY(-50%) rotate(180deg);
+		writing-mode: vertical-rl;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.6rem;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.45);
+		pointer-events: none;
+	}
+
+	.exp-hero__copy {
+		position: absolute;
+		z-index: 2;
+		left: 1.2rem;
+		bottom: 1.35rem;
+		width: min(92%, 34rem);
+	}
+
+	.exp-hero__title {
+		margin: 0;
+		font-size: clamp(2.8rem, 6.2vw, 4.6rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.05;
+		text-transform: uppercase;
+		color: var(--ash);
+		text-shadow: 0 2px 24px rgb(0 0 0 / 0.55);
+	}
+
+	.exp-hero__title-line {
+		display: block;
+	}
+
+	.exp-hero__title-accent {
+		color: var(--blood);
+	}
+
+	.exp-hero__dek {
+		margin: 0.9rem 0 0;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.8rem;
+		line-height: 1.45;
+		color: rgb(255 255 255 / 0.9);
+		white-space: nowrap;
+	}
+
+	.exp-hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.9rem 1.15rem;
+		margin-top: 1.2rem;
+	}
+
+	.exp-hero__cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0.78rem 1.05rem;
+		background: var(--blood);
+		color: var(--ash);
+		font-size: 0.92rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		text-decoration: none;
+	}
+
+	.exp-hero__cta:hover {
+		background: color-mix(in srgb, var(--blood) 82%, black);
+	}
+
+	.exp-ticker {
+		overflow: hidden;
+		background: var(--blood);
+		color: #111;
+	}
+
+	.exp-ticker__track {
+		display: flex;
+		width: max-content;
+		padding: 0.65rem 0;
+		animation: exp-ticker 28s linear infinite;
+	}
+
+	.exp-ticker__item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.8rem;
+		padding-right: 0.8rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	@keyframes exp-ticker {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+
+	@media (max-width: 900px) {
+		.exp-frame {
+			width: min(100% - 1.25rem, var(--frame));
+		}
+
+		.exp-hero__nav {
+			grid-template-columns: 1fr auto;
+			grid-template-areas:
+				'brand status'
+				'nav nav';
+		}
+
+		.exp-brand {
+			grid-area: brand;
+		}
+
+		.exp-status {
+			grid-area: status;
+		}
+
+		.exp-nav {
+			grid-area: nav;
+			padding-top: 0.25rem;
+		}
+
+		.exp-hero__rail {
+			display: none;
+		}
+	}
+
+	@media (max-width: 820px) {
+		.exp-latest__header {
+			grid-template-columns: 1fr;
+		}
+
+		.exp-latest__aside {
+			align-items: flex-start;
+			text-align: left;
+		}
+
+		.exp-about__inner {
+			grid-template-columns: 1fr;
+			gap: 1.75rem;
+		}
+
+		.exp-law {
+			grid-template-columns: 2.5rem minmax(0, 1fr);
+			grid-template-areas:
+				'num tag'
+				'text text';
+		}
+
+		.exp-law__num {
+			grid-area: num;
+		}
+
+		.exp-law__tag {
+			grid-area: tag;
+			justify-self: end;
+		}
+
+		.exp-law__text {
+			grid-area: text;
+		}
+
+		.exp-footer__inner {
+			grid-template-columns: 1fr;
+			gap: 1.35rem;
+		}
+
+		.exp-footer__top {
+			justify-self: start;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.exp-hero {
+			aspect-ratio: auto;
+			min-height: 34rem;
+		}
+
+		.exp-status {
+			display: none;
+		}
+
+		.exp-hero__nav {
+			grid-template-columns: 1fr;
+			grid-template-areas:
+				'brand'
+				'nav';
+		}
+
+		.exp-hero__title {
+			font-size: clamp(2.3rem, 11vw, 3.1rem);
+		}
+
+		.exp-latest {
+			padding-inline: 1.15rem;
+		}
+
+		.exp-story__dek {
+			white-space: normal;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.exp-ticker__track {
+			animation: none;
+		}
+	}
+</style>

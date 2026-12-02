@@ -1,0 +1,153 @@
+---
+interface Props {
+	overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+
+<div class:list={['masthead', { 'masthead--overlay': overlay }]}>
+	<div class="masthead__inner">
+		<a class="masthead__brand" href="/">
+			<img
+				class="masthead__logo"
+				src="/logo.jpg"
+				alt=""
+				width="64"
+				height="64"
+			/>
+			<span class="masthead__wordmark">
+				<span>Zvieracia</span>
+				<span>Farma</span>
+			</span>
+		</a>
+		<nav class="masthead__nav" aria-label="Hlavná navigácia">
+			<a
+				href="/archive"
+				aria-current={pathname.startsWith('/archive') ? 'page' : undefined}
+			>
+				Archív
+			</a>
+			<a
+				href="/about"
+				aria-current={pathname.startsWith('/about') ? 'page' : undefined}
+			>
+				O projekte
+			</a>
+		</nav>
+	</div>
+</div>
+
+<style>
+	.masthead {
+		padding: 0.85rem var(--page-gutter);
+		border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 40%, transparent);
+		background: var(--color-ash);
+	}
+
+	.masthead--overlay {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 3;
+		width: 100%;
+		border-bottom: none;
+		background: linear-gradient(
+			to bottom,
+			color-mix(in srgb, var(--color-carbon) 55%, transparent),
+			transparent
+		);
+	}
+
+	.masthead__inner {
+		max-width: var(--content-max);
+		margin: 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+	}
+
+	.masthead__brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.85rem;
+		font-family: var(--font-display);
+		font-size: var(--step-2);
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--color-carbon);
+	}
+
+	.masthead--overlay .masthead__brand {
+		color: var(--color-ash);
+	}
+
+	.masthead__logo {
+		width: 3.5rem;
+		height: 3.5rem;
+		border-radius: 50%;
+		object-fit: cover;
+		flex-shrink: 0;
+	}
+
+	.masthead__wordmark {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.05;
+	}
+
+	.masthead__wordmark span {
+		display: block;
+	}
+
+	.masthead__nav {
+		display: flex;
+		gap: 1.35rem;
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.masthead__nav a {
+		color: var(--color-olive);
+		text-decoration: none;
+	}
+
+	.masthead--overlay .masthead__nav a {
+		color: color-mix(in srgb, var(--color-ash) 82%, transparent);
+	}
+
+	.masthead__nav a:hover,
+	.masthead__nav a[aria-current='page'] {
+		color: var(--color-blood);
+	}
+
+	.masthead--overlay .masthead__nav a:hover,
+	.masthead--overlay .masthead__nav a[aria-current='page'] {
+		color: var(--color-ash);
+	}
+
+	.masthead__brand:hover {
+		color: var(--color-blood);
+	}
+
+	.masthead--overlay .masthead__brand:hover {
+		color: var(--color-ash);
+	}
+
+	@media (max-width: 640px) {
+		.masthead__wordmark {
+			font-size: var(--step-1);
+			letter-spacing: 0.04em;
+		}
+
+		.masthead__logo {
+			width: 2.75rem;
+			height: 2.75rem;
+		}
+	}
+</style>

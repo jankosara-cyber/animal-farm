@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LogCard from '../components/LogCard.astro';
+
+const logs = (await getCollection('logs')).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<Base
+	title="Archív"
+	description="Všetky obnovené prenosy uložené v archíve Zvieracej Farmy."
+>
+	<section class="page" aria-labelledby="archive-title">
+		<div class="page__inner">
+			<header class="page__header">
+				<span class="page__kicker">Register</span>
+				<h1 class="page__title" id="archive-title">Archív</h1>
+				<p class="page__dek">
+					Všetky založené záznamy, od najnovších. Dočasné položky, kým nebudú
+					hotové skutočné prenosy.
+				</p>
+			</header>
+
+			<ul class="log-list">
+				{
+					logs.map((log) => (
+						<li>
+							<LogCard
+								href={`/log/${log.id}`}
+								title={log.data.title}
+								description={log.data.description}
+								date={log.data.date}
+								place={log.data.place}
+								status={log.data.status}
+								series={log.data.series}
+								tags={log.data.tags}
+							/>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+</Base>

@@ -1,0 +1,100 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import LogMeta from '../../components/LogMeta.astro';
+
+export async function getStaticPaths() {
+	const logs = await getCollection('logs');
+	return logs.map((log) => ({
+		params: { slug: log.id },
+		props: { log },
+	}));
+}
+
+const { log } = Astro.props;
+const { Content } = await render(log);
+---
+
+<Base title={log.data.title} description={log.data.description}>
+	<article class="page log-page">
+		<div class="page__inner">
+			<header class="page__header log-page__header">
+				<span class="page__kicker">{log.data.series ?? 'Prenos'}</span>
+				<h1 class="page__title">{log.data.title}</h1>
+				<LogMeta
+					date={log.data.date}
+					place={log.data.place}
+					status={log.data.status}
+				/>
+				{
+					log.data.tags.length > 0 && (
+						<ul class="log-page__tags">
+							{log.data.tags.map((tag) => (
+								<li>
+									<a class="log-page__tag" href={`/tag/${tag}`}>
+										{tag}
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</header>
+
+			<div class="prose">
+				<Content />
+			</div>
+
+			<p class="log-page__back">
+				<a href="/archive">Späť do archívu</a>
+			</p>
+		</div>
+	</article>
+</Base>
+
+<style>
+	.log-page__header :global(.log-meta) {
+		margin-top: 1rem;
+	}
+
+	.log-page__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem 0.85rem;
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.log-page__tag {
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--color-olive);
+		border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 55%, transparent);
+		padding-bottom: 0.08em;
+	}
+
+	.log-page__tag:hover {
+		color: var(--color-blood);
+		border-bottom-color: currentColor;
+	}
+
+	.log-page__back {
+		margin: 3rem 0 0;
+		padding-top: 1.5rem;
+		border-top: 1px solid color-mix(in srgb, var(--color-olive) 40%, transparent);
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.log-page__back a {
+		text-decoration: none;
+		border-bottom: 1px solid currentColor;
+		padding-bottom: 0.1em;
+	}
+</style>

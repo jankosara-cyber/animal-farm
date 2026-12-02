@@ -1,0 +1,97 @@
+---
+import LogMeta from './LogMeta.astro';
+
+interface Props {
+	href: string;
+	title: string;
+	description: string;
+	date: Date;
+	place: string;
+	status: 'intact' | 'partial' | 'corrupted';
+	series?: string;
+	tags?: string[];
+}
+
+const { href, title, description, date, place, status, series, tags = [] } =
+	Astro.props;
+---
+
+<article class="log-card">
+	<a class="log-card__link" href={href}>
+		<h2 class="log-card__title">{title}</h2>
+		<LogMeta date={date} place={place} status={status} series={series} />
+		<p class="log-card__dek">{description}</p>
+	</a>
+	{
+		tags.length > 0 && (
+			<ul class="log-card__tags">
+				{tags.map((tag) => (
+					<li>
+						<a class="log-card__tag" href={`/tag/${tag}`}>
+							{tag}
+						</a>
+					</li>
+				))}
+			</ul>
+		)
+	}
+</article>
+
+<style>
+	.log-card {
+		margin: 0;
+	}
+
+	.log-card__link {
+		display: block;
+		padding: 1.35rem 0 0.35rem;
+		text-decoration: none;
+		color: inherit;
+		transition: background-color 160ms ease;
+	}
+
+	.log-card__link:hover .log-card__title {
+		color: var(--color-blood);
+	}
+
+	.log-card__title {
+		margin: 0 0 0.55rem;
+		font-size: var(--step-2);
+		color: var(--color-carbon);
+		transition: color 160ms ease;
+	}
+
+	.log-card__dek {
+		margin: 0.75rem 0 0;
+		max-width: 40rem;
+		color: color-mix(in srgb, var(--color-carbon) 78%, var(--color-olive));
+		font-family: var(--font-body);
+		font-size: var(--step-0);
+		line-height: 1.55;
+	}
+
+	.log-card__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem 0.85rem;
+		margin: 0;
+		padding: 0 0 1.1rem;
+		list-style: none;
+	}
+
+	.log-card__tag {
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--color-olive);
+		border-bottom: 1px solid color-mix(in srgb, var(--color-olive) 55%, transparent);
+		padding-bottom: 0.08em;
+	}
+
+	.log-card__tag:hover {
+		color: var(--color-blood);
+		border-bottom-color: currentColor;
+	}
+</style>

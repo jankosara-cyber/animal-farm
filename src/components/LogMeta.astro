@@ -1,0 +1,66 @@
+---
+interface Props {
+	date: Date;
+	place: string;
+	status: 'intact' | 'partial' | 'corrupted';
+	series?: string;
+}
+
+const { date, place, status, series } = Astro.props;
+
+const statusLabels = {
+	intact: 'neporušený',
+	partial: 'čiastočný',
+	corrupted: 'poškodený',
+} as const;
+
+const formattedDate = date.toLocaleDateString('sk-SK', {
+	year: 'numeric',
+	month: 'short',
+	day: 'numeric',
+});
+---
+
+<p class="log-meta">
+	<time datetime={date.toISOString()}>{formattedDate}</time>
+	<span aria-hidden="true">·</span>
+	<span>{place}</span>
+	<span aria-hidden="true">·</span>
+	<span class:list={['log-meta__status', `log-meta__status--${status}`]}
+		>{statusLabels[status]}</span
+	>
+	{
+		series && (
+			<>
+				<span aria-hidden="true">·</span>
+				<span>{series}</span>
+			</>
+		)
+	}
+</p>
+
+<style>
+	.log-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 0.55rem;
+		margin: 0;
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.log-meta__status--intact {
+		color: var(--color-olive);
+	}
+
+	.log-meta__status--partial {
+		color: color-mix(in srgb, var(--color-blood) 70%, var(--color-olive));
+	}
+
+	.log-meta__status--corrupted {
+		color: var(--color-blood);
+	}
+</style>

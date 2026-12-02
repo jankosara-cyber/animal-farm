@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Signál stratený" description="Tento prenos sa nepodarilo obnoviť.">
+	<section class="page missing" aria-labelledby="missing-title">
+		<div class="page__inner">
+			<header class="page__header">
+				<span class="page__kicker">404</span>
+				<h1 class="page__title" id="missing-title">Signál stratený</h1>
+				<p class="page__dek">
+					Tento prenos v archíve chýba. Mohol byť poškodený, preložený inde,
+					alebo nikdy neobnovený.
+				</p>
+			</header>
+			<p class="missing__action">
+				<a href="/">Späť na Zvieraciu Farmu</a>
+			</p>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.missing__action {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.missing__action a {
+		text-decoration: none;
+		border-bottom: 1px solid currentColor;
+		padding-bottom: 0.1em;
+	}
+</style>
