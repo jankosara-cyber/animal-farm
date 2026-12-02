@@ -38,6 +38,8 @@ const articles = await listPublishedArticles();
 									status={article.status}
 									series={article.series ?? undefined}
 									tags={article.tags}
+									imageSrc={article.cover?.src}
+									imageAlt={article.cover?.alt}
 								/>
 							</li>
 						))}

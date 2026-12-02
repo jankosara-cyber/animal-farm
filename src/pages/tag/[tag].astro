@@ -58,6 +58,8 @@ const { tag, articles } = Astro.props as Props;
 								status={article.status}
 								series={article.series ?? undefined}
 								tags={article.tags}
+								imageSrc={article.cover?.src}
+								imageAlt={article.cover?.alt}
 							/>
 						</li>
 					))

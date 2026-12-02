@@ -191,27 +191,40 @@ const latest = await listPublishedArticles(3);
 							return (
 								<li>
 									<a class="exp-story" href={`/log/${article.slug}`}>
-										<h3 class="exp-story__title">{article.title}</h3>
-										<p class="exp-story__meta">
-											<time datetime={article.publishedAt.toISOString()}>
-												{formattedDate}
-											</time>
-											<span aria-hidden="true">·</span>
-											<span>{article.place}</span>
-											<span aria-hidden="true">·</span>
-											<span
-												class={`exp-story__status exp-story__status--${article.status}`}
-											>
-												{statusLabels[article.status]}
-											</span>
-											{article.series && (
-												<>
-													<span aria-hidden="true">·</span>
-													<span>{article.series}</span>
-												</>
-											)}
-										</p>
-										<p class="exp-story__dek">{article.description}</p>
+										{article.cover && (
+											<img
+												class="exp-story__image"
+												src={article.cover.src}
+												alt={article.cover.alt || article.title}
+												width="304"
+												height="228"
+												loading="lazy"
+												decoding="async"
+											/>
+										)}
+										<div class="exp-story__body">
+											<h3 class="exp-story__title">{article.title}</h3>
+											<p class="exp-story__meta">
+												<time datetime={article.publishedAt.toISOString()}>
+													{formattedDate}
+												</time>
+												<span aria-hidden="true">·</span>
+												<span>{article.place}</span>
+												<span aria-hidden="true">·</span>
+												<span
+													class={`exp-story__status exp-story__status--${article.status}`}
+												>
+													{statusLabels[article.status]}
+												</span>
+												{article.series && (
+													<>
+														<span aria-hidden="true">·</span>
+														<span>{article.series}</span>
+													</>
+												)}
+											</p>
+											<p class="exp-story__dek">{article.description}</p>
+										</div>
 									</a>
 								</li>
 							);
@@ -700,14 +713,33 @@ const latest = await listPublishedArticles(3);
 	}
 
 	.exp-story {
-		display: block;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 1.15rem 1.35rem;
+		align-items: start;
 		padding: 1.4rem 0;
 		text-decoration: none;
 		color: inherit;
 	}
 
+	.exp-story:not(:has(.exp-story__image)) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.exp-story:hover .exp-story__title {
 		color: var(--blood);
+	}
+
+	.exp-story__image {
+		width: 9.5rem;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		display: block;
+		background: rgb(255 255 255 / 0.06);
+	}
+
+	.exp-story__body {
+		min-width: 0;
 	}
 
 	.exp-story__title {
@@ -1105,6 +1137,14 @@ const latest = await listPublishedArticles(3);
 
 		.exp-latest {
 			padding-inline: 1.15rem;
+		}
+
+		.exp-story {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.exp-story__image {
+			width: 100%;
 		}
 
 		.exp-story__dek {

@@ -2,6 +2,11 @@ import { getSql } from './db';
 
 export type ArticleStatus = 'intact' | 'partial' | 'corrupted';
 
+export type ArticleCover = {
+	src: string;
+	alt: string;
+};
+
 export type ArticleSummary = {
 	id: string;
 	slug: string;
@@ -12,10 +17,16 @@ export type ArticleSummary = {
 	status: ArticleStatus;
 	series: string | null;
 	tags: string[];
+	cover: ArticleCover | null;
 };
 
 export type Article = ArticleSummary & {
 	body: string;
+};
+
+type CoverRow = {
+	filename: string;
+	alt: string;
 };
 
 type ArticleSummaryRow = {
@@ -28,6 +39,7 @@ type ArticleSummaryRow = {
 	status: ArticleStatus;
 	series: string | null;
 	tags: string[] | null;
+	cover: CoverRow | string | null;
 };
 
 type ArticleRow = ArticleSummaryRow & {
@@ -36,6 +48,17 @@ type ArticleRow = ArticleSummaryRow & {
 
 function mapPublishedAt(value: Date | string) {
 	return value instanceof Date ? value : new Date(value);
+}
+
+function mapCover(slug: string, cover: CoverRow | string | null): ArticleCover | null {
+	if (!cover) return null;
+	const parsed =
+		typeof cover === 'string' ? (JSON.parse(cover) as CoverRow) : cover;
+	if (!parsed?.filename) return null;
+	return {
+		src: `/articles/${slug}/${parsed.filename}`,
+		alt: parsed.alt ?? '',
+	};
 }
 
 function mapSummary(row: ArticleSummaryRow): ArticleSummary {
@@ -49,6 +72,7 @@ function mapSummary(row: ArticleSummaryRow): ArticleSummary {
 		status: row.status,
 		series: row.series,
 		tags: row.tags ?? [],
+		cover: mapCover(row.slug, row.cover),
 	};
 }
 
@@ -100,7 +124,14 @@ export async function listPublishedArticles(limit?: number): Promise<ArticleSumm
 									where t.article_id = a.id
 								),
 								'{}'
-							) as tags
+							) as tags,
+							(
+								select json_build_object('filename', i.filename, 'alt', i.alt)
+								from article_images i
+								where i.article_id = a.id
+								order by i.sort_order, i.filename
+								limit 1
+							) as cover
 						from articles a
 						where a.published_at is not null
 						order by a.published_at desc
@@ -122,7 +153,14 @@ export async function listPublishedArticles(limit?: number): Promise<ArticleSumm
 									where t.article_id = a.id
 								),
 								'{}'
-							) as tags
+							) as tags,
+							(
+								select json_build_object('filename', i.filename, 'alt', i.alt)
+								from article_images i
+								where i.article_id = a.id
+								order by i.sort_order, i.filename
+								limit 1
+							) as cover
 						from articles a
 						where a.published_at is not null
 						order by a.published_at desc
@@ -175,7 +213,14 @@ export async function listPublishedArticlesByTag(tag: string): Promise<ArticleSu
 						where t2.article_id = a.id
 					),
 					'{}'
-				) as tags
+				) as tags,
+				(
+					select json_build_object('filename', i.filename, 'alt', i.alt)
+					from article_images i
+					where i.article_id = a.id
+					order by i.sort_order, i.filename
+					limit 1
+				) as cover
 			from articles a
 			inner join article_tags t on t.article_id = a.id
 			where a.published_at is not null
@@ -211,7 +256,14 @@ export async function getPublishedArticle(slug: string): Promise<Article | null>
 						where t.article_id = a.id
 					),
 					'{}'
-				) as tags
+				) as tags,
+				(
+					select json_build_object('filename', i.filename, 'alt', i.alt)
+					from article_images i
+					where i.article_id = a.id
+					order by i.sort_order, i.filename
+					limit 1
+				) as cover
 			from articles a
 			where a.slug = ${slug}
 				and a.published_at is not null
