@@ -1,25 +1,32 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LogCard from '../../components/LogCard.astro';
+import {
+	listPublishedArticlesByTag,
+	listPublishedTags,
+	type ArticleSummary,
+} from '../../lib/articles';
 
 export async function getStaticPaths() {
-	const logs = await getCollection('logs');
-	const tags = [...new Set(logs.flatMap((log) => log.data.tags))];
+	const tags = await listPublishedTags();
 
-	return tags.map((tag) => {
-		const tagged = logs
-			.filter((log) => log.data.tags.includes(tag))
-			.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-		return {
+	const paths = [];
+	for (const tag of tags) {
+		const articles = await listPublishedArticlesByTag(tag);
+		paths.push({
 			params: { tag },
-			props: { tag, logs: tagged },
-		};
-	});
+			props: { tag, articles },
+		});
+	}
+	return paths;
 }
 
-const { tag, logs } = Astro.props;
+interface Props {
+	tag: string;
+	articles: ArticleSummary[];
+}
+
+const { tag, articles } = Astro.props as Props;
 ---
 
 <Base
@@ -32,25 +39,25 @@ const { tag, logs } = Astro.props;
 				<span class="page__kicker">Značka</span>
 				<h1 class="page__title" id="tag-title">{tag}</h1>
 				<p class="page__dek">
-					{logs.length === 1
+					{articles.length === 1
 						? 'Jeden obnovený prenos s touto značkou.'
-						: `${logs.length} obnovených prenosov s touto značkou.`}
+						: `${articles.length} obnovených prenosov s touto značkou.`}
 				</p>
 			</header>
 
 			<ul class="log-list">
 				{
-					logs.map((log) => (
+					articles.map((article) => (
 						<li>
 							<LogCard
-								href={`/log/${log.id}`}
-								title={log.data.title}
-								description={log.data.description}
-								date={log.data.date}
-								place={log.data.place}
-								status={log.data.status}
-								series={log.data.series}
-								tags={log.data.tags}
+								href={`/log/${article.slug}`}
+								title={article.title}
+								description={article.description}
+								date={article.publishedAt}
+								place={article.place}
+								status={article.status}
+								series={article.series ?? undefined}
+								tags={article.tags}
 							/>
 						</li>
 					))

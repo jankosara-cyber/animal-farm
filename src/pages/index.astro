@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import '@fontsource/oswald/latin-400.css';
 import '@fontsource/oswald/latin-500.css';
 import '@fontsource/oswald/latin-600.css';
@@ -12,6 +11,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-ext-400.css';
 import '@fontsource/source-serif-4/latin-400.css';
 import '@fontsource/source-serif-4/latin-ext-400.css';
+import { listPublishedArticles } from '../lib/articles';
 
 const tickerItems = [
 	'Pravda je vecou výkladu',
@@ -25,9 +25,7 @@ const statusLabels = {
 	corrupted: 'poškodený',
 } as const;
 
-const latest = (await getCollection('logs'))
-	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-	.slice(0, 3);
+const latest = await listPublishedArticles(3);
 ---
 
 <!doctype html>
@@ -181,34 +179,39 @@ const latest = (await getCollection('logs'))
 
 				<ul class="exp-latest__list">
 					{
-						latest.map((log) => {
-							const formattedDate = log.data.date.toLocaleDateString('sk-SK', {
-								year: 'numeric',
-								month: 'short',
-								day: 'numeric',
-							});
+						latest.map((article) => {
+							const formattedDate = article.publishedAt.toLocaleDateString(
+								'sk-SK',
+								{
+									year: 'numeric',
+									month: 'short',
+									day: 'numeric',
+								},
+							);
 							return (
 								<li>
-									<a class="exp-story" href={`/log/${log.id}`}>
-										<h3 class="exp-story__title">{log.data.title}</h3>
+									<a class="exp-story" href={`/log/${article.slug}`}>
+										<h3 class="exp-story__title">{article.title}</h3>
 										<p class="exp-story__meta">
-											<time datetime={log.data.date.toISOString()}>
+											<time datetime={article.publishedAt.toISOString()}>
 												{formattedDate}
 											</time>
 											<span aria-hidden="true">·</span>
-											<span>{log.data.place}</span>
+											<span>{article.place}</span>
 											<span aria-hidden="true">·</span>
-											<span class={`exp-story__status exp-story__status--${log.data.status}`}>
-												{statusLabels[log.data.status]}
+											<span
+												class={`exp-story__status exp-story__status--${article.status}`}
+											>
+												{statusLabels[article.status]}
 											</span>
-											{log.data.series && (
+											{article.series && (
 												<>
 													<span aria-hidden="true">·</span>
-													<span>{log.data.series}</span>
+													<span>{article.series}</span>
 												</>
 											)}
 										</p>
-										<p class="exp-story__dek">{log.data.description}</p>
+										<p class="exp-story__dek">{article.description}</p>
 									</a>
 								</li>
 							);
