@@ -6,16 +6,32 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "predev": "tsx scripts/materialize-images.ts",
     "dev": "astro dev",
+    "prebuild": "tsx scripts/materialize-images.ts",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "article:upsert": "tsx scripts/upsert-article.ts",
+    "articles:materialize": "tsx scripts/materialize-images.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/oswald": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.1",
-    "astro": "^7.4.14"
+    "@neon/config": "^1.14.14",
+    "@neon/env": "^2.1.17",
+    "@neondatabase/serverless": "^1.2.2",
+    "astro": "^7.4.14",
+    "gray-matter": "^4.0.3",
+    "marked": "^18.4.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.21.0"
   }
 }

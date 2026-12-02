@@ -1,35 +1,82 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { marked } from 'marked';
 import Base from '../../layouts/Base.astro';
 import LogMeta from '../../components/LogMeta.astro';
+import { getPublishedArticle, listPublishedArticleSlugs, type Article } from '../../lib/articles';
+import type { CollectionEntry } from 'astro:content';
+
+type FileProps = {
+	source: 'file';
+	log: CollectionEntry<'logs'>;
+};
+
+type NeonProps = {
+	source: 'neon';
+	article: Article;
+};
+
+type Props = FileProps | NeonProps;
 
 export async function getStaticPaths() {
 	const logs = await getCollection('logs');
-	return logs.map((log) => ({
+	const fileSlugs = new Set(logs.map((log) => log.id));
+
+	const filePaths = logs.map((log) => ({
 		params: { slug: log.id },
-		props: { log },
+		props: { source: 'file', log } satisfies FileProps,
 	}));
+
+	const neonSlugs = await listPublishedArticleSlugs();
+	const neonPaths = [];
+
+	for (const slug of neonSlugs) {
+		if (fileSlugs.has(slug)) continue;
+		const article = await getPublishedArticle(slug);
+		if (!article) continue;
+		neonPaths.push({
+			params: { slug },
+			props: { source: 'neon', article } satisfies NeonProps,
+		});
+	}
+
+	return [...filePaths, ...neonPaths];
 }
 
-const { log } = Astro.props;
-const { Content } = await render(log);
+const props = Astro.props as Props;
+
+const title = props.source === 'file' ? props.log.data.title : props.article.title;
+const description =
+	props.source === 'file' ? props.log.data.description : props.article.description;
+const series =
+	props.source === 'file' ? props.log.data.series : props.article.series;
+const date = props.source === 'file' ? props.log.data.date : props.article.publishedAt;
+const place = props.source === 'file' ? props.log.data.place : props.article.place;
+const status = props.source === 'file' ? props.log.data.status : props.article.status;
+const tags = props.source === 'file' ? props.log.data.tags : props.article.tags;
+
+let FileContent: Awaited<ReturnType<typeof render>>['Content'] | null = null;
+let neonHtml = '';
+
+if (props.source === 'file') {
+	const rendered = await render(props.log);
+	FileContent = rendered.Content;
+} else {
+	neonHtml = await marked.parse(props.article.body);
+}
 ---
 
-<Base title={log.data.title} description={log.data.description}>
+<Base title={title} description={description}>
 	<article class="page log-page">
 		<div class="page__inner">
 			<header class="page__header log-page__header">
-				<span class="page__kicker">{log.data.series ?? 'Prenos'}</span>
-				<h1 class="page__title">{log.data.title}</h1>
-				<LogMeta
-					date={log.data.date}
-					place={log.data.place}
-					status={log.data.status}
-				/>
+				<span class="page__kicker">{series ?? 'Prenos'}</span>
+				<h1 class="page__title">{title}</h1>
+				<LogMeta date={date} place={place} status={status} />
 				{
-					log.data.tags.length > 0 && (
+					tags.length > 0 && (
 						<ul class="log-page__tags">
-							{log.data.tags.map((tag) => (
+							{tags.map((tag) => (
 								<li>
 									<a class="log-page__tag" href={`/tag/${tag}`}>
 										{tag}
@@ -42,7 +89,7 @@ const { Content } = await render(log);
 			</header>
 
 			<div class="prose">
-				<Content />
+				{FileContent ? <FileContent /> : <Fragment set:html={neonHtml} />}
 			</div>
 
 			<p class="log-page__back">

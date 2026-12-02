@@ -15,10 +15,19 @@ pnpm-debug.log*
 
 # environment variables
 .env
+.env.local
 .env.production
+.env.claimable.bak
+
+# local Neon / draft article workspace
+.neon/
+drafts/*
+!drafts/.gitkeep
+public/articles/
 
 # macOS-specific files
 .DS_Store
 
 # jetbrains setting folder
 .idea/
+.neon
