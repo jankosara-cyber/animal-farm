@@ -36,8 +36,8 @@ const {
 					class="log-card__image"
 					src={imageSrc}
 					alt={imageAlt || title}
-					width="304"
-					height="228"
+					width="1024"
+					height="576"
 					loading="lazy"
 					decoding="async"
 				/>
@@ -89,9 +89,10 @@ const {
 	}
 
 	.log-card__image {
-		width: 9.5rem;
-		aspect-ratio: 4 / 3;
-		object-fit: cover;
+		width: 14rem;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: contain;
 		display: block;
 		border: 1px solid color-mix(in srgb, var(--color-olive) 45%, transparent);
 		background: color-mix(in srgb, var(--color-olive) 8%, var(--color-ash));

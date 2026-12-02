@@ -196,8 +196,8 @@ const latest = await listPublishedArticles(3);
 												class="exp-story__image"
 												src={article.cover.src}
 												alt={article.cover.alt || article.title}
-												width="304"
-												height="228"
+												width="1024"
+												height="576"
 												loading="lazy"
 												decoding="async"
 											/>
@@ -731,9 +731,10 @@ const latest = await listPublishedArticles(3);
 	}
 
 	.exp-story__image {
-		width: 9.5rem;
-		aspect-ratio: 4 / 3;
-		object-fit: cover;
+		width: 14rem;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: contain;
 		display: block;
 		background: rgb(255 255 255 / 0.06);
 	}
