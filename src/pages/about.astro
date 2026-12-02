@@ -1,10 +1,152 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const notables = [
+	{
+		file: '01',
+		name: 'Lombert Pico',
+		text: 'Najvyššie prasa, doživotný ochranca farmy a samozvaný odborník na všetko od pestovania zemiakov až po zahraničné vzťahy. Svoju lásku k farme preukazuje najmä tým, že ju odmieta zveriť komukoľvek inému.',
+	},
+	{
+		file: '02',
+		name: 'Hlasomír Krochta',
+		text: 'Oficiálny hovorca prasiat a odborník na úpravu skutočnosti. Dokáže vysvetliť, prečo je prázdne koryto dôkazom prosperity a prečo za jeho vyprázdnenie môžu zvieratá, ktoré z neho nikdy nežrali.',
+	},
+	{
+		file: '03',
+		name: 'Jozef Ťahaj',
+		text: 'Poctivý pracujúci kôň. Vstáva skoro, pracuje dlho a pravidelne prispieva do spoločného koryta. Celý život dúfa, že sa raz bude mať lepšie. Prasatá sa už lepšie majú.',
+	},
+	{
+		file: '04',
+		name: 'Bohumil Oslovič',
+		text: 'Starý osol s nepríjemne dobrou pamäťou. Pamätá si pôvodné prikázania, predchádzajúce sľuby aj časy, keď dnešné pravdy boli ešte včerajšími klamstvami. Vedenie farmy ho považuje za nepriateľa dobrej nálady.',
+	},
+	{
+		file: '05',
+		name: 'Veverička',
+		text: 'Nezávislá kronikárka farmy. Zo svojho stromu pozoruje dianie a zapisuje udalosti skôr, než dostanú oficiálnu verziu. Nemá politické ambície. Má však dostatočne vysoko položený strom.',
+	},
+];
+
+const barn = [
+	{
+		name: 'Diviaky',
+		text: 'Starí hospodári farmy. Pri koryte strávili toľko rokov, že ho postupne začali považovať za súčasť svojho prirodzeného biotopu.',
+	},
+	{
+		name: 'Ružové prasatá',
+		text: 'Novšia generácia prasiat. Od diviakov sa odlišujú predovšetkým farbou a spôsobom, akým vysvetľujú svoju prítomnosť pri koryte.',
+	},
+	{
+		name: 'Strakaté prasatá',
+		text: 'Ochrancovia farmárskych tradícií. Mimoriadne citlivé na pôvod krmiva, o niečo menej na jeho množstvo vo vlastnom koryte.',
+	},
+	{
+		name: 'Jelene',
+		text: 'Chceli by z farmy vybudovať moderné a prosperujúce hospodárstvo. Zatiaľ sa im darí najmä organizovať diskusie o tom, ako by malo vyzerať.',
+	},
+	{
+		name: 'Líšky',
+		text: 'Rozumejú hospodárstvu, obchodu a matematike. Ich najväčším problémom je, že matematika na farme nemá volebné právo.',
+	},
+	{
+		name: 'Barany',
+		text: 'Strážcovia tradícií, viery a morálky. Predovšetkým morálky ostatných zvierat.',
+	},
+	{
+		name: 'Kohúty',
+		text: 'Presvedčené, že každý problém farmy sa dá vyriešiť dostatočne hlasným kikiríkaním.',
+	},
+	{
+		name: 'Jazvece',
+		text: 'Žijú mimo hlavnej rokovacej maštale. Pravidelne upozorňujú na jej zlý technický stav a dúfajú, že sa do nej raz nasťahujú.',
+	},
+	{
+		name: 'Vlky',
+		text: 'Svorka presvedčená, že najväčším problémom farmy sú zvieratá, ktoré na nej nežijú.',
+	},
+];
+
+const order = [
+	{
+		name: 'Sovy',
+		text: 'Pozorujú dianie na farme a kladú nepríjemné otázky. Niektoré vidia aj v tme. Iné nevidia ani za bieleho dňa.',
+	},
+	{
+		name: 'Psy',
+		text: 'Strážia bezpečnosť farmy. Otázkou zostáva, koho pred kým.',
+	},
+	{
+		name: 'Krtkovia',
+		text: 'Vyhrabávajú veci, ktoré sa niekto usilovne snažil zakopať. Občas sú za to sami zahrabaní.',
+	},
+	{
+		name: 'Havrany',
+		text: 'Rozhodujú, ktoré nálezy krtkov si zaslúžia pozornosť. Niektoré záležitosti nechávajú prirodzene rozložiť.',
+	},
+	{
+		name: 'Korytnačky',
+		text: 'Vykonávajú spravodlivosť. Ich prirodzená rýchlosť je plne v súlade s fungovaním farmárskeho súdnictva.',
+	},
+	{
+		name: 'Bobry',
+		text: 'Spravujú farmu, vypĺňajú formuláre a vydávajú potvrdenia. Na vydanie potvrdenia o existencii bobra sú potrebné najmenej dva ďalšie bobry.',
+	},
+];
+
+const others = [
+	{
+		name: 'Kone',
+		text: 'Pracujú, platia a ťahajú farmu dopredu. Za odmenu dostávajú možnosť pracovať aj nasledujúci deň.',
+	},
+	{
+		name: 'Kravy',
+		text: 'Hlavný zdroj príjmov farmy. Keď dochádza krmivo, vedenie rozhodne o intenzívnejšom dojení.',
+	},
+	{
+		name: 'Sliepky',
+		text: 'Drobné podnikateľky. Znášajú vajcia, odvody a následky rozhodnutí prasiat.',
+	},
+	{
+		name: 'Ovce',
+		text: 'Opakujú to, čo počuli z farmárskeho rozhlasu. Schopnosť samostatného myslenia sa pri ich spoločenskom zaradení nevyžaduje.',
+	},
+	{
+		name: 'Mačky',
+		text: 'Dokážu prosperovať za každého vedenia farmy. Ich presvedčenie sa mení podľa toho, kde je práve najteplejšie.',
+	},
+	{
+		name: 'Zajace',
+		text: 'Vedia, čo sa na farme deje. Pre istotu o tom nehovoria.',
+	},
+	{
+		name: 'Sťahovavé vtáky',
+		text: 'Zvieratá, ktoré opustili farmu v nádeji na lepší život. Prasatá ich rady označujú za nevďačné, najmä keď odmietajú priletieť naspäť.',
+	},
+	{
+		name: 'Osly',
+		text: 'Pamätajú si, čo prasatá sľubovali pred rokmi. Na farme sa preto považujú za chronických pesimistov.',
+	},
+	{
+		name: 'Mláďatá',
+		text: 'Budúcnosť farmy. Narodia sa slobodné, rovné a s primeraným podielom na dlhoch predchádzajúcich generácií.',
+	},
+];
+
+const [lead, ...company] = notables;
+
+const nav = [
+	{ href: '#osobnosti', index: '01', label: 'Osobnosti', count: notables.length },
+	{ href: '#mastal', index: '02', label: 'Maštaľ', count: barn.length },
+	{ href: '#poriadok', index: '03', label: 'Poriadok', count: order.length },
+	{ href: '#ostatni', index: '04', label: 'Ostatní', count: others.length },
+];
 ---
 
 <Base
 	title="O projekte"
-	description="Čo je tento archív a kto ešte zakladá záznamy."
+	description="Fiktívna kronika jednej farmy. Akákoľvek podobnosť so skutočnými osobami, udalosťami či krajinami je čisto náhodná."
 	breadcrumbs={[
 		{ name: 'Zvieracia Farma', path: '/' },
 		{ name: 'O projekte', path: '/about' },
@@ -16,27 +158,492 @@ import Base from '../layouts/Base.astro';
 				<span class="page__kicker">Rámec</span>
 				<h1 class="page__title" id="about-title">O projekte</h1>
 				<p class="page__dek">
-					Dočasný text o svete za týmito záznamami. Neskôr ho nahradíme
-					skutočným rámcom.
+					Fiktívna kronika jednej farmy. Podobnosť so skutočnými osobami,
+					udalosťami či krajinami je čisto náhodná.
 				</p>
 			</header>
 
 			<div class="prose">
+				<h2>Zvieracia farma</h2>
 				<p>
-					Zvieracia Farma je dystopický blog postapokalyptických príbehov
-					vytiahnutých z trosiek starého štátu. Každý záznam je založený ako
-					prenos: s dátumom, miestom a stavom neporušený, čiastočný alebo
-					poškodený.
+					Toto je fiktívna kronika jednej farmy, ktorá nemá absolútne nič
+					spoločné so slovenskou politikou. Všetky príbehy sú vymyslené a
+					brutálne fiktívne a nezaložené anitrocha na skutočných udalostiach,
+					pretože kto by už dopustil take hovadiny ako obvinený podpredseda
+					parlamentu a podobne.
 				</p>
 				<p>
-					Farma stále vešia svoje transparenty. Rieka stále drží svoj odpad.
-					Tieto stránky sú miesto, kam putujú terénne poznámky, keď sa niekto
-					vráti.
+					Na farme žijú prasce, ovce, pracujúce kone a ďalšie zvieratá.
+					Niektoré pracujú, iné rozhodujú a tie najšikovnejšie (prasce)
+					rozhodujú o tom, koľko majú ostatné pracovať.
 				</p>
 				<p>
-					Tento text je dočasný. Hlas archívu sem príde neskôr.
+					Akákoľvek podobnosť so skutočnými osobami, udalosťami či krajinami
+					je čisto náhodná.
+				</p>
+				<p>
+					Autor sa za prípadné urazenie zvierat ospravedlňuje. Najmä tým
+					štvornohým.
 				</p>
 			</div>
+
+			<section class="roster" aria-labelledby="who-title">
+				<header class="roster__intro">
+					<span class="page__kicker">Register</span>
+					<h2 class="roster__title" id="who-title">
+						Kto je kto na Zvieracej farme
+					</h2>
+					<p class="roster__dek">
+						Na farme žije mnoho druhov zvierat. Všetky majú svoje práva,
+						povinnosti a miesto v spoločnosti. Niektoré majú navyše aj miesto
+						pri koryte.
+					</p>
+					<nav class="roster-nav" aria-label="Register farmy">
+						{
+							nav.map((item) => (
+								<a href={item.href}>
+									<span>{item.index}</span>
+									{item.label}
+									<em>{item.count}</em>
+								</a>
+							))
+						}
+					</nav>
+				</header>
+
+				<section class="roster-block" id="osobnosti" aria-labelledby="notables-title">
+					<header class="roster-block__head">
+						<span class="roster-block__index">01</span>
+						<h3 id="notables-title">Významné osobnosti farmy</h3>
+					</header>
+
+					<div class="notables">
+						<article class="dossier dossier--lead">
+							<p class="dossier__file">Spis {lead.file}</p>
+							<h4 class="dossier__name">{lead.name}</h4>
+							<p class="dossier__text">{lead.text}</p>
+							<span class="dossier__mark" aria-hidden="true">{lead.file}</span>
+						</article>
+						{
+							company.map((animal) => (
+								<article class="dossier">
+									<p class="dossier__file">Spis {animal.file}</p>
+									<h4 class="dossier__name">{animal.name}</h4>
+									<p class="dossier__text">{animal.text}</p>
+								</article>
+							))
+						}
+					</div>
+				</section>
+
+				<section class="roster-block" id="mastal" aria-labelledby="barn-title">
+					<div class="barn">
+						<header class="barn__sign">
+							<span class="barn__index">02</span>
+							<h3 id="barn-title">Obyvatelia veľkej rokovacej maštale</h3>
+						</header>
+						<ul class="pen">
+							{
+								barn.map((animal, index) => (
+									<li>
+										<article class="pen__card">
+											<p class="pen__seat">
+												{String(index + 1).padStart(2, '0')}
+											</p>
+											<h4 class="pen__name">{animal.name}</h4>
+											<p>{animal.text}</p>
+										</article>
+									</li>
+								))
+							}
+						</ul>
+					</div>
+				</section>
+
+				<section class="roster-block" id="poriadok" aria-labelledby="order-title">
+					<header class="roster-block__head">
+						<span class="roster-block__index">03</span>
+						<h3 id="order-title">Strážcovia poriadku a spravodlivosti</h3>
+					</header>
+					<ul class="docket">
+						{
+							order.map((animal, index) => (
+								<li class="docket__item">
+									<span class="docket__no">
+										{String(index + 1).padStart(2, '0')}
+									</span>
+									<div>
+										<h4 class="docket__name">{animal.name}</h4>
+										<p>{animal.text}</p>
+									</div>
+								</li>
+							))
+						}
+					</ul>
+				</section>
+
+				<section class="roster-block" id="ostatni" aria-labelledby="others-title">
+					<header class="roster-block__head">
+						<span class="roster-block__index">04</span>
+						<h3 id="others-title">Ostatní obyvatelia farmy</h3>
+					</header>
+					<ul class="ledger">
+						{
+							others.map((animal) => (
+								<li class="ledger__row">
+									<h4 class="ledger__name">{animal.name}</h4>
+									<p>{animal.text}</p>
+								</li>
+							))
+						}
+					</ul>
+				</section>
+
+				<p class="vet">
+					<span class="vet__label">Veterinárny záznam</span>
+					Všetky postavy sú fiktívne. Žiadne zo zvierat nie je slovenským
+					politikom. Prinajmenšom podľa dostupných veterinárnych záznamov.
+				</p>
+			</section>
 		</div>
 	</section>
 </Base>
+
+<style>
+	.roster {
+		margin-top: 4.5rem;
+		padding-top: 3rem;
+		border-top: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+	}
+
+	.roster__intro {
+		max-width: 44rem;
+		margin-bottom: 2.75rem;
+	}
+
+	.roster__title {
+		font-size: clamp(2rem, 4.5vw, 2.75rem);
+		margin-bottom: 0.9rem;
+	}
+
+	.roster__dek {
+		max-width: 38rem;
+		font-size: var(--step-1);
+	}
+
+	.roster-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		margin-top: 1.5rem;
+	}
+
+	.roster-nav a {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.45rem;
+		padding: 0.42em 0.7em 0.36em;
+		border: 1px solid color-mix(in srgb, var(--color-carbon) 42%, transparent);
+		color: var(--color-carbon);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.12em;
+		line-height: 1.2;
+		text-decoration: none;
+		text-transform: uppercase;
+	}
+
+	.roster-nav a span {
+		color: var(--color-blood);
+	}
+
+	.roster-nav a em {
+		color: var(--color-olive);
+		font-style: normal;
+	}
+
+	.roster-nav a:hover {
+		border-color: var(--color-blood);
+		color: var(--color-blood);
+	}
+
+	.roster-block {
+		margin-top: 3.25rem;
+		scroll-margin-top: 1.25rem;
+	}
+
+	.roster-block__head {
+		display: flex;
+		align-items: baseline;
+		gap: 0.85rem;
+		margin-bottom: 1rem;
+	}
+
+	.roster-block__index {
+		flex-shrink: 0;
+		color: var(--color-blood);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.14em;
+	}
+
+	.roster-block__head h3,
+	.barn__sign h3 {
+		font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+	}
+
+	.notables {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		border-top: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+		border-left: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+	}
+
+	.dossier {
+		position: relative;
+		min-width: 0;
+		padding: 1.2rem 1.25rem 1.35rem;
+		border-right: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+		border-bottom: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+		background: var(--color-ash);
+		transition: background 160ms ease;
+	}
+
+	.dossier:not(.dossier--lead):hover {
+		background: color-mix(in srgb, var(--color-blood) 7%, var(--color-ash));
+	}
+
+	.dossier--lead {
+		display: flex;
+		flex-direction: column;
+		min-height: 16rem;
+		padding: clamp(1.4rem, 3vw, 2.1rem);
+		background: var(--color-carbon);
+		color: var(--color-ash);
+		overflow: hidden;
+	}
+
+	.dossier__file {
+		margin: 0 0 0.7rem;
+		color: var(--color-blood);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.dossier__name {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.35rem, 2vw, 1.7rem);
+	}
+
+	.dossier--lead .dossier__name {
+		max-width: 12ch;
+		font-size: clamp(2.6rem, 6vw, 4.25rem);
+		line-height: 0.92;
+	}
+
+	.dossier__text {
+		margin: 0;
+		max-width: 38rem;
+	}
+
+	.dossier--lead .dossier__name,
+	.dossier--lead .dossier__text,
+	.dossier--lead .dossier__file {
+		position: relative;
+		z-index: 1;
+	}
+
+	.dossier--lead .dossier__file {
+		color: color-mix(in srgb, var(--color-ash) 78%, var(--color-blood));
+	}
+
+	.dossier--lead .dossier__text {
+		max-width: 22rem;
+		color: color-mix(in srgb, var(--color-ash) 88%, white);
+	}
+
+	.dossier__mark {
+		position: absolute;
+		right: -0.15rem;
+		bottom: -1.6rem;
+		color: color-mix(in srgb, var(--color-ash) 7%, transparent);
+		font-family: var(--font-display);
+		font-size: clamp(7rem, 12vw, 11rem);
+		font-weight: 500;
+		letter-spacing: 0;
+		line-height: 1;
+		pointer-events: none;
+	}
+
+	.barn__sign {
+		display: flex;
+		align-items: baseline;
+		gap: 0.9rem;
+		padding: 0.95rem 1.15rem 0.85rem;
+		background: var(--color-carbon);
+		color: var(--color-ash);
+	}
+
+	.barn__index {
+		flex-shrink: 0;
+		color: color-mix(in srgb, var(--color-ash) 78%, var(--color-blood));
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.14em;
+	}
+
+	.barn__sign h3 {
+		color: var(--color-ash);
+	}
+
+	.pen,
+	.docket,
+	.ledger {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.pen,
+	.docket {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		border-left: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+	}
+
+	.pen {
+		border-top: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+	}
+
+	.pen > li,
+	.docket__item {
+		min-width: 0;
+		border-right: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+		border-bottom: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+	}
+
+	.pen__card,
+	.docket__item {
+		height: 100%;
+		padding: 1.05rem 1.15rem 1.2rem;
+		transition: background 160ms ease;
+	}
+
+	.pen > li:hover .pen__card,
+	.docket__item:hover {
+		background: color-mix(in srgb, var(--color-blood) 7%, var(--color-ash));
+	}
+
+	.pen__seat,
+	.docket__no {
+		margin: 0;
+		color: var(--color-olive);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.14em;
+	}
+
+	.pen__name,
+	.docket__name,
+	.ledger__name {
+		margin: 0.4rem 0 0.55rem;
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		line-height: 1.1;
+		text-transform: uppercase;
+	}
+
+	.docket__item {
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr);
+		gap: 0.35rem 0.85rem;
+		align-items: start;
+	}
+
+	.docket__no {
+		padding-top: 0.4rem;
+		color: var(--color-blood);
+	}
+
+	.docket__name {
+		margin-top: 0;
+	}
+
+	.ledger {
+		border-top: 1px solid color-mix(in srgb, var(--color-carbon) 22%, transparent);
+	}
+
+	.ledger__row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.2rem 1.75rem;
+		padding: 0.95rem 0.15rem;
+		border-bottom: 1px solid color-mix(in srgb, var(--color-carbon) 18%, transparent);
+	}
+
+	.ledger__name {
+		margin: 0;
+	}
+
+	.pen__card p,
+	.docket__item p,
+	.ledger__row p {
+		margin: 0;
+		color: color-mix(in srgb, var(--color-carbon) 84%, var(--color-olive));
+		font-size: var(--step-0);
+		line-height: 1.55;
+	}
+
+	.vet {
+		max-width: 40rem;
+		margin: 3rem 0 0;
+		padding: 1.15rem 1.25rem 1.2rem;
+		border: 1px dashed color-mix(in srgb, var(--color-blood) 65%, var(--color-carbon));
+		font-style: italic;
+	}
+
+	.vet__label {
+		display: block;
+		margin-bottom: 0.4rem;
+		color: var(--color-blood);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-style: normal;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	@media (min-width: 720px) {
+		.notables {
+			grid-template-columns: 1.2fr 1fr 1fr;
+		}
+
+		.dossier--lead {
+			grid-row: span 2;
+			min-height: 100%;
+		}
+
+		.pen {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.docket {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.ledger__row {
+			grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+			align-items: baseline;
+		}
+	}
+
+	@media (min-width: 1040px) {
+		.pen {
+			grid-template-columns: 1fr 1fr 1fr;
+		}
+	}
+</style>
