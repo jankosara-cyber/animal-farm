@@ -22,9 +22,38 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props;
 const html = await marked.parse(article.body);
+const site = Astro.site ?? new URL(Astro.url.origin);
+const imageUrl = article.cover
+	? new URL(article.cover.src, site).href
+	: new URL('/hero.jpg', site).href;
+
+const articleLd = {
+	'@type': 'Article',
+	headline: article.title,
+	description: article.description,
+	datePublished: article.publishedAt.toISOString(),
+	image: imageUrl,
+	inLanguage: 'sk',
+	publisher: {
+		'@type': 'Organization',
+		name: 'Zvieracia Farma',
+	},
+};
 ---
 
-<Base title={article.title} description={article.description}>
+<Base
+	title={article.title}
+	description={article.description}
+	ogType="article"
+	image={article.cover?.src ?? null}
+	publishedAt={article.publishedAt}
+	jsonLd={articleLd}
+	breadcrumbs={[
+		{ name: 'Zvieracia Farma', path: '/' },
+		{ name: 'Archív', path: '/archive' },
+		{ name: article.title, path: `/log/${article.slug}` },
+	]}
+>
 	<article class="page log-page">
 		<div class="page__inner">
 			<header class="page__header log-page__header">

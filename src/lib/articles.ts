@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { getSql } from './db';
 
 export type ArticleStatus = 'intact' | 'partial' | 'corrupted';
@@ -5,7 +7,35 @@ export type ArticleStatus = 'intact' | 'partial' | 'corrupted';
 export type ArticleCover = {
 	src: string;
 	alt: string;
+	width: number;
+	height: number;
 };
+
+type CoverManifestEntry = {
+	width: number;
+	height: number;
+};
+
+type CoverManifest = Record<string, CoverManifestEntry>;
+
+const DEFAULT_COVER_WIDTH = 1024;
+const DEFAULT_COVER_HEIGHT = 576;
+
+let coverManifest: CoverManifest | null = null;
+
+function readCoverManifest(): CoverManifest {
+	if (coverManifest) return coverManifest;
+	try {
+		const raw = readFileSync(
+			join(process.cwd(), 'public', 'articles', 'manifest.json'),
+			'utf8',
+		);
+		coverManifest = JSON.parse(raw) as CoverManifest;
+	} catch {
+		coverManifest = {};
+	}
+	return coverManifest;
+}
 
 export type ArticleSummary = {
 	id: string;
@@ -55,9 +85,12 @@ function mapCover(slug: string, cover: CoverRow | string | null): ArticleCover |
 	const parsed =
 		typeof cover === 'string' ? (JSON.parse(cover) as CoverRow) : cover;
 	if (!parsed?.filename) return null;
+	const sized = readCoverManifest()[`${slug}/${parsed.filename}`];
 	return {
 		src: `/articles/${slug}/${parsed.filename}`,
 		alt: parsed.alt ?? '',
+		width: sized?.width ?? DEFAULT_COVER_WIDTH,
+		height: sized?.height ?? DEFAULT_COVER_HEIGHT,
 	};
 }
 

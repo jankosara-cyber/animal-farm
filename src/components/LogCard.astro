@@ -12,6 +12,8 @@ interface Props {
 	tags?: string[];
 	imageSrc?: string;
 	imageAlt?: string;
+	imageWidth?: number;
+	imageHeight?: number;
 }
 
 const {
@@ -25,6 +27,8 @@ const {
 	tags = [],
 	imageSrc,
 	imageAlt = '',
+	imageWidth = 1024,
+	imageHeight = 576,
 } = Astro.props;
 ---
 
@@ -36,8 +40,9 @@ const {
 					class="log-card__image"
 					src={imageSrc}
 					alt={imageAlt || title}
-					width="1024"
-					height="576"
+					width={imageWidth}
+					height={imageHeight}
+					sizes="(max-width: 600px) 100vw, 14rem"
 					loading="lazy"
 					decoding="async"
 				/>
@@ -91,7 +96,6 @@ const {
 	.log-card__image {
 		width: 14rem;
 		height: auto;
-		aspect-ratio: 16 / 9;
 		object-fit: contain;
 		display: block;
 		border: 1px solid color-mix(in srgb, var(--color-olive) 45%, transparent);

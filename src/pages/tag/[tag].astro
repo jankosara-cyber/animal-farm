@@ -32,6 +32,7 @@ const { tag, articles } = Astro.props as Props;
 <Base
 	title={`Značka: ${tag}`}
 	description={`Prenosy označené ako ${tag} v archíve Zvieracej Farmy.`}
+	robots="noindex, follow"
 >
 	<section class="page" aria-labelledby="tag-title">
 		<div class="page__inner">
@@ -60,6 +61,8 @@ const { tag, articles } = Astro.props as Props;
 								tags={article.tags}
 								imageSrc={article.cover?.src}
 								imageAlt={article.cover?.alt}
+								imageWidth={article.cover?.width}
+								imageHeight={article.cover?.height}
 							/>
 						</li>
 					))

@@ -10,11 +10,12 @@ export async function GET(context: APIContext) {
 		title: 'Zvieracia Farma',
 		description: 'Dystopický archív postapokalyptických príbehov.',
 		site,
+		trailingSlash: false,
 		items: articles.map((article) => ({
 			title: article.title,
 			description: article.description,
 			pubDate: article.publishedAt,
-			link: `/log/${article.slug}/`,
+			link: `/log/${article.slug}`,
 			categories: article.tags,
 		})),
 	});

@@ -1,16 +1,22 @@
 ---
-import '@fontsource/oswald/latin-400.css';
+import { Image } from 'astro:assets';
 import '@fontsource/oswald/latin-500.css';
 import '@fontsource/oswald/latin-600.css';
 import '@fontsource/oswald/latin-700.css';
-import '@fontsource/oswald/latin-ext-400.css';
 import '@fontsource/oswald/latin-ext-500.css';
 import '@fontsource/oswald/latin-ext-600.css';
 import '@fontsource/oswald/latin-ext-700.css';
+import '@fontsource/source-serif-4/latin-400.css';
+import '@fontsource/source-serif-4/latin-400-italic.css';
+import '@fontsource/source-serif-4/latin-600.css';
+import '@fontsource/source-serif-4/latin-ext-400.css';
+import '@fontsource/source-serif-4/latin-ext-400-italic.css';
+import '@fontsource/source-serif-4/latin-ext-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-ext-400.css';
-import '@fontsource/source-serif-4/latin-400.css';
-import '@fontsource/source-serif-4/latin-ext-400.css';
+import Seo from '../components/Seo.astro';
+import heroImage from '../assets/hero.jpg';
+import logo from '../assets/logo.jpg';
 import { listPublishedArticles } from '../lib/articles';
 
 const tickerItems = [
@@ -26,41 +32,28 @@ const statusLabels = {
 } as const;
 
 const latest = await listPublishedArticles(3);
+const site = Astro.site ?? new URL(Astro.url.origin);
+const homeDescription =
+	'Fiktívna kronika jednej farmy. Satirické príbehy o moci, pamäti a absurdite.';
+const websiteLd = {
+	'@type': 'WebSite',
+	name: 'Zvieracia Farma',
+	url: site.href,
+	inLanguage: 'sk',
+	description: homeDescription,
+};
 ---
 
 <!doctype html>
 <html lang="sk">
 	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta
-			name="description"
-			content="Fiktívna kronika jednej farmy. Satirické príbehy o moci, pamäti a absurdite."
-		/>
-		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-		<link
-			rel="alternate"
-			type="application/rss+xml"
+		<Seo
 			title="Zvieracia Farma"
-			href="/rss.xml"
+			description={homeDescription}
+			ogType="website"
+			image="/hero.jpg"
+			jsonLd={websiteLd}
 		/>
-		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content="Zvieracia Farma" />
-		<meta property="og:title" content="Zvieracia Farma" />
-		<meta
-			property="og:description"
-			content="Fiktívna kronika jednej farmy. Satirické príbehy o moci, pamäti a absurdite."
-		/>
-		<meta name="twitter:card" content="summary" />
-		<meta name="twitter:title" content="Zvieracia Farma" />
-		<meta
-			name="twitter:description"
-			content="Fiktívna kronika jednej farmy. Satirické príbehy o moci, pamäti a absurdite."
-		/>
-		<title>Zvieracia Farma</title>
 	</head>
 	<body class="exp" id="top">
 		<div class="exp-topbar">
@@ -70,27 +63,28 @@ const latest = await listPublishedArticles(3);
 			>
 		</div>
 
+		<main>
 		<div class="exp-frame">
 			<section class="exp-hero" aria-labelledby="exp-hero-title">
-				<img
+				<Image
 					class="exp-hero__image"
-					src="/hero.jpg"
+					src={heroImage}
 					alt="Dystopická farma: most, priemysel, propaganda a zákaz vstupu."
-					width="1024"
-					height="409"
+					widths={[640, 1024, 1280]}
+					sizes="100vw"
 					fetchpriority="high"
-					decoding="async"
 				/>
 				<div class="exp-hero__scrim" aria-hidden="true"></div>
 
 				<header class="exp-hero__nav">
 					<a class="exp-brand" href="/">
-						<img
+						<Image
 							class="exp-brand__mark"
-							src="/logo.jpg"
+							src={logo}
 							alt=""
-							width="56"
-							height="56"
+							width={56}
+							height={56}
+							densities={[1, 2]}
 						/>
 						<span class="exp-brand__text">
 							<span>Zvieracia</span>
@@ -101,7 +95,7 @@ const latest = await listPublishedArticles(3);
 					<nav class="exp-nav" aria-label="Hlavná navigácia">
 						<a href="/archive">Príbehy</a>
 						<a href="/about">O farme</a>
-						<a href="/about">Prikázania</a>
+						<a href="/#prikazania">Prikázania</a>
 					</nav>
 
 					<p class="exp-status">
@@ -196,8 +190,9 @@ const latest = await listPublishedArticles(3);
 												class="exp-story__image"
 												src={article.cover.src}
 												alt={article.cover.alt || article.title}
-												width="1024"
-												height="576"
+												width={article.cover.width}
+												height={article.cover.height}
+												sizes="(max-width: 600px) 100vw, 14rem"
 												loading="lazy"
 												decoding="async"
 											/>
@@ -264,7 +259,7 @@ const latest = await listPublishedArticles(3);
 			</div>
 		</section>
 
-		<section class="exp-laws" aria-labelledby="exp-laws-title">
+		<section class="exp-laws" id="prikazania" aria-labelledby="exp-laws-title">
 			<div class="exp-laws__inner">
 				<p class="exp-laws__kicker">Vytesané do steny maštale</p>
 				<h2 id="exp-laws-title" class="exp-laws__title">Prikázania</h2>
@@ -299,12 +294,13 @@ const latest = await listPublishedArticles(3);
 		<footer class="exp-footer">
 			<div class="exp-footer__inner">
 				<a class="exp-footer__brand" href="/">
-					<img
+					<Image
 						class="exp-footer__logo"
-						src="/logo.jpg"
+						src={logo}
 						alt=""
-						width="48"
-						height="48"
+						width={48}
+						height={48}
+						densities={[1, 2]}
 					/>
 					<span class="exp-footer__name">
 						Zvieracia Farma<span class="exp-footer__dot" aria-hidden="true"
@@ -324,6 +320,7 @@ const latest = await listPublishedArticles(3);
 				<a class="exp-footer__top" href="#top">Hore ↑</a>
 			</div>
 		</footer>
+		</main>
 	</body>
 </html>
 
@@ -733,7 +730,6 @@ const latest = await listPublishedArticles(3);
 	.exp-story__image {
 		width: 14rem;
 		height: auto;
-		aspect-ratio: 16 / 9;
 		object-fit: contain;
 		display: block;
 		background: rgb(255 255 255 / 0.06);

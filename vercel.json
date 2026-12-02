@@ -1,0 +1,32 @@
+{
+	"trailingSlash": false,
+	"headers": [
+		{
+			"source": "/_astro/(.*)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=31536000, immutable"
+				}
+			]
+		},
+		{
+			"source": "/(hero\\.jpg|logo\\.jpg|favicon\\.ico|favicon\\.png|favicon\\.svg|favicon-16\\.png|favicon-32\\.png|apple-touch-icon\\.png)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=604800"
+				}
+			]
+		},
+		{
+			"source": "/articles/(.*)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=604800"
+				}
+			]
+		}
+	]
+}

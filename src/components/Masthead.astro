@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.jpg';
+
 interface Props {
 	overlay?: boolean;
 }
@@ -10,12 +13,13 @@ const pathname = Astro.url.pathname;
 <div class:list={['masthead', { 'masthead--overlay': overlay }]}>
 	<div class="masthead__inner">
 		<a class="masthead__brand" href="/">
-			<img
+			<Image
 				class="masthead__logo"
-				src="/logo.jpg"
+				src={logo}
 				alt=""
-				width="64"
-				height="64"
+				width={64}
+				height={64}
+				densities={[1, 2]}
 			/>
 			<span class="masthead__wordmark">
 				<span>Zvieracia</span>

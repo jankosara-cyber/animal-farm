@@ -1,8 +1,15 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { imageSize } from 'image-size';
 import { tryGetUnpooledSql } from './db.ts';
 
 const outRoot = join(process.cwd(), 'public', 'articles');
+const manifestPath = join(outRoot, 'manifest.json');
+
+type ManifestEntry = {
+	width: number;
+	height: number;
+};
 
 async function main() {
 	const sql = tryGetUnpooledSql();
@@ -32,8 +39,12 @@ async function main() {
 	await rm(outRoot, { recursive: true, force: true });
 	await mkdir(outRoot, { recursive: true });
 
+	const manifest: Record<string, ManifestEntry> = {};
+
 	for (const row of rows) {
-		const dir = join(outRoot, String(row.slug));
+		const slug = String(row.slug);
+		const filename = String(row.filename);
+		const dir = join(outRoot, slug);
 		await mkdir(dir, { recursive: true });
 		const bytes = row.bytes as Buffer | Uint8Array | string;
 		const buffer = Buffer.isBuffer(bytes)
@@ -41,10 +52,26 @@ async function main() {
 			: typeof bytes === 'string'
 				? Buffer.from(bytes, 'base64')
 				: Buffer.from(bytes);
-		await writeFile(join(dir, String(row.filename)), buffer);
+		await writeFile(join(dir, filename), buffer);
+
+		try {
+			const size = imageSize(buffer);
+			if (size.width && size.height) {
+				manifest[`${slug}/${filename}`] = {
+					width: size.width,
+					height: size.height,
+				};
+			}
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			console.warn(`could not size ${slug}/${filename}: ${message}`);
+		}
 	}
 
-	console.log(`materialized ${rows.length} images into public/articles`);
+	await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+	console.log(
+		`materialized ${rows.length} images into public/articles (${Object.keys(manifest).length} sized)`,
+	);
 }
 
 main().catch((error) => {

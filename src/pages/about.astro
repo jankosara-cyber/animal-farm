@@ -5,6 +5,10 @@ import Base from '../layouts/Base.astro';
 <Base
 	title="O projekte"
 	description="Čo je tento archív a kto ešte zakladá záznamy."
+	breadcrumbs={[
+		{ name: 'Zvieracia Farma', path: '/' },
+		{ name: 'O projekte', path: '/about' },
+	]}
 >
 	<section class="page" aria-labelledby="about-title">
 		<div class="page__inner">

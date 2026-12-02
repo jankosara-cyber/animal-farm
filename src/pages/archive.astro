@@ -4,11 +4,17 @@ import LogCard from '../components/LogCard.astro';
 import { listPublishedArticles } from '../lib/articles';
 
 const articles = await listPublishedArticles();
+const title = 'Archív';
+const description = 'Všetky obnovené prenosy uložené v archíve Zvieracej Farmy.';
 ---
 
 <Base
-	title="Archív"
-	description="Všetky obnovené prenosy uložené v archíve Zvieracej Farmy."
+	title={title}
+	description={description}
+	breadcrumbs={[
+		{ name: 'Zvieracia Farma', path: '/' },
+		{ name: 'Archív', path: '/archive' },
+	]}
 >
 	<section class="page" aria-labelledby="archive-title">
 		<div class="page__inner">
@@ -40,6 +46,8 @@ const articles = await listPublishedArticles();
 									tags={article.tags}
 									imageSrc={article.cover?.src}
 									imageAlt={article.cover?.alt}
+									imageWidth={article.cover?.width}
+									imageHeight={article.cover?.height}
 								/>
 							</li>
 						))}

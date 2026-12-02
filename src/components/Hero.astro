@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import heroImage from '../assets/hero.jpg';
+
 interface Props {
 	kicker?: string;
 	title?: string;
@@ -13,14 +16,13 @@ const {
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-	<img
+	<Image
 		class="hero__image"
-		src="/hero.jpg"
+		src={heroImage}
 		alt="Široký pohľad na dystopickú farmu: most s UFO vežou, červené transparenty a priemyselný dym nad riekou."
-		width="1024"
-		height="409"
+		widths={[640, 1024, 1280]}
+		sizes="100vw"
 		fetchpriority="high"
-		decoding="async"
 	/>
 	<div class="hero__scrim" aria-hidden="true"></div>
 	<div class="hero__copy">
