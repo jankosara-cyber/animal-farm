@@ -239,26 +239,37 @@ const websiteLd = {
 
 		<section class="exp-about" aria-labelledby="exp-about-title">
 			<div class="exp-about__inner">
-				<header class="exp-about__header">
-					<p class="exp-about__kicker">O tomto mieste</p>
-					<h2 id="exp-about-title" class="exp-about__title">
-						<span class="exp-about__title-line">Farma si</span>
-						<span class="exp-about__title-accent">pamätá.</span>
-					</h2>
-				</header>
+				<h2 id="exp-about-title" class="exp-about__title">
+					Vitajte na farme, kde je všetko v najlepšom poriadku.
+				</h2>
 
 				<div class="exp-about__body">
 					<p>
-						Za plotom stojí farma, na ktorej sa prikázania prepisujú rýchlejšie
-						než sa na ne stihne usadiť prach. Prasatá rokujú, kone pracujú, ovce
-						prikyvujú. A jedna veverička všetko pozoruje zo stromu.
+						Kdesi pod Tatrami leží malá farma, na ktorej sa dejú veľké veci. Kone
+						pracujú, sliepky odovzdávajú vajcia, ovce spokojne bľačia a prasatá
+						sa obetavo starajú o spoločné koryto.
 					</p>
 					<p>
-						Toto nie je spravodajstvo. Toto sú satirické poviedky o moci, pamäti
-						a absurdite — inšpirované rozpoznateľnými udalosťami skutočného
-						sveta.
+						Každé štyri roky si zvieratá slobodne vyberajú, ktoré prasatá ich
+						budú najbližšie roky kŕmiť sľubmi. Prikázania sa menia podľa
+						potreby, pravda podľa okolností a krmivo podľa toho, kto má práve
+						hlad. Najmä ak je to niekto pri koryte.
 					</p>
-					<p class="exp-about__sign">— Zápisky zo stromu</p>
+					<p>
+						Všetko je tu demokratické, spravodlivé a v súlade s pravidlami. Tie
+						sa pre istotu pravidelne prepisujú.
+					</p>
+					<p class="exp-about__disclaimer">
+						<strong
+							>Ak vám táto farma pripomína nejakú skutočnú krajinu, ide o
+							nešťastnú náhodu. Farmársky rozhlas už pripravuje jej oficiálne
+							vyvrátenie.</strong
+						>
+					</p>
+					<a class="exp-about__cta" href="/archive">
+						Vstúpte do maštale
+						<span aria-hidden="true">↗</span>
+					</a>
 				</div>
 			</div>
 		</section>
@@ -289,8 +300,8 @@ const websiteLd = {
 				</ol>
 
 				<p class="exp-laws__note">
-					Tieto vety sú dekoratívne motto webu, nie záväzné prikázania
-					literárneho sveta.
+					„Tieto prikázania platia pre všetky zvieratá. Svine si vyhradzujú
+					právo na ich spätnú úpravu.“
 				</p>
 			</div>
 		</section>
@@ -315,10 +326,6 @@ const websiteLd = {
 
 				<div class="exp-footer__copy">
 					<p class="exp-footer__tag">Fikcia, ktorá znie povedome.</p>
-					<p class="exp-footer__dek">
-						Literárna satira. Fiktívne dialógy a scény. Faktické poznámky pri
-						príbehoch vysvetľujú ich predlohu.
-					</p>
 				</div>
 
 				<a class="exp-footer__top" href="#top">Hore ↑</a>
@@ -431,44 +438,21 @@ const websiteLd = {
 	}
 
 	.exp-about__inner {
-		width: min(100%, var(--frame));
+		width: min(100%, 46rem);
 		margin: 0 auto;
-		display: grid;
-		grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-		gap: clamp(2rem, 5vw, 4rem);
-		align-items: start;
-	}
-
-	.exp-about__kicker {
-		margin: 0 0 0.85rem;
-		font-family: 'IBM Plex Mono', monospace;
-		font-size: 0.72rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--blood);
 	}
 
 	.exp-about__title {
-		margin: 0;
-		font-size: clamp(3rem, 7vw, 5.25rem);
+		margin: 0 0 1.35rem;
+		font-size: clamp(1.85rem, 4vw, 2.75rem);
 		font-weight: 700;
 		letter-spacing: -0.02em;
-		line-height: 1.12;
+		line-height: 1.15;
 		text-transform: uppercase;
 		color: #121512;
 	}
 
-	.exp-about__title-line,
-	.exp-about__title-accent {
-		display: block;
-	}
-
-	.exp-about__title-accent {
-		color: var(--blood);
-	}
-
 	.exp-about__body {
-		padding-top: 0.35rem;
 		font-family: 'Source Serif 4', Georgia, serif;
 		font-size: clamp(1.05rem, 1.6vw, 1.2rem);
 		line-height: 1.65;
@@ -476,20 +460,30 @@ const websiteLd = {
 
 	.exp-about__body p {
 		margin: 0 0 1.15em;
-		max-width: 36rem;
 	}
 
-	.exp-about__body p:last-child {
-		margin-bottom: 0;
+	.exp-about__disclaimer {
+		font-weight: 600;
 	}
 
-	.exp-about__sign {
-		margin-top: 1.75rem !important;
-		font-family: 'IBM Plex Mono', monospace !important;
-		font-size: 0.72rem !important;
-		letter-spacing: 0.14em;
+	.exp-about__cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		margin-top: 0.35rem;
+		padding: 0.78rem 1.05rem;
+		background: var(--blood);
+		color: var(--ash);
+		font-family: 'Oswald', sans-serif;
+		font-size: 0.92rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--blood);
+		text-decoration: none;
+	}
+
+	.exp-about__cta:hover {
+		background: color-mix(in srgb, var(--blood) 82%, black);
 	}
 
 	.exp-laws {
@@ -627,20 +621,12 @@ const websiteLd = {
 	}
 
 	.exp-footer__tag {
-		margin: 0 0 0.4rem;
+		margin: 0;
 		font-family: 'IBM Plex Mono', monospace;
 		font-size: 0.68rem;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		color: rgb(255 255 255 / 0.78);
-	}
-
-	.exp-footer__dek {
-		margin: 0;
-		font-family: 'Source Serif 4', Georgia, serif;
-		font-size: 0.92rem;
-		line-height: 1.5;
-		color: rgb(255 255 255 / 0.55);
 	}
 
 	.exp-footer__top {
@@ -1135,11 +1121,6 @@ const websiteLd = {
 		.exp-latest__aside {
 			align-items: flex-start;
 			text-align: left;
-		}
-
-		.exp-about__inner {
-			grid-template-columns: 1fr;
-			gap: 1.75rem;
 		}
 
 		.exp-law {
