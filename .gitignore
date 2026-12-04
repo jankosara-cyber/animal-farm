@@ -31,3 +31,5 @@ public/articles/
 # jetbrains setting folder
 .idea/
 .neon
+.vercel
+.env*.local
