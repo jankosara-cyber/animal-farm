@@ -15,6 +15,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-ext-400.css';
 import Masthead from '../components/Masthead.astro';
 import Seo from '../components/Seo.astro';
+import { siteDescription, siteName } from '../lib/site';
 import '../styles/global.css';
 
 interface BreadcrumbItem {
@@ -34,10 +35,9 @@ interface Props {
 	breadcrumbs?: BreadcrumbItem[] | null;
 }
 
-const siteName = 'Zvieracia Farma';
 const {
 	title = siteName,
-	description = 'Dystopický archív postapokalyptických príbehov.',
+	description = siteDescription,
 	hideDefaultHeader = false,
 	ogType = 'website',
 	image = null,

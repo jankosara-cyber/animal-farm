@@ -18,6 +18,11 @@ import Seo from '../components/Seo.astro';
 import heroImage from '../assets/hero.jpg';
 import logo from '../assets/logo.jpg';
 import { listPublishedArticles } from '../lib/articles';
+import {
+	siteDescription,
+	siteDisambiguation,
+	siteName,
+} from '../lib/site';
 
 const tickerItems = [
 	'Pravda je vecou výkladu',
@@ -33,14 +38,13 @@ const statusLabels = {
 
 const latest = await listPublishedArticles(3);
 const site = Astro.site ?? new URL(Astro.url.origin);
-const homeDescription =
-	'Fiktívna kronika jednej farmy. Satirické príbehy o moci, pamäti a absurdite.';
 const websiteLd = {
 	'@type': 'WebSite',
-	name: 'Zvieracia Farma',
+	name: siteName,
 	url: site.href,
 	inLanguage: 'sk',
-	description: homeDescription,
+	description: siteDescription,
+	disambiguatingDescription: siteDisambiguation,
 };
 ---
 
@@ -48,8 +52,8 @@ const websiteLd = {
 <html lang="sk">
 	<head>
 		<Seo
-			title="Zvieracia Farma"
-			description={homeDescription}
+			title={`${siteName} · fiktívna kronika`}
+			description={siteDescription}
 			ogType="website"
 			image="/hero.jpg"
 			jsonLd={websiteLd}
@@ -124,9 +128,9 @@ const websiteLd = {
 				<div class="exp-hero__copy">
 					<h1 id="exp-hero-title" class="exp-hero__title">
 						<span class="exp-hero__title-line">Všetky zvieratá</span>
-						<span class="exp-hero__title-line">
-							sú si <span class="exp-hero__title-accent">rovné.</span>
-						</span>
+						<span class="exp-hero__title-line"
+							>{' '}sú si <span class="exp-hero__title-accent">rovné.</span></span
+						>
 					</h1>
 					<p class="exp-hero__dek">Niektoré však stoja bližšie ku korytu.</p>
 					<div class="exp-hero__actions">
@@ -196,7 +200,7 @@ const websiteLd = {
 												alt={article.cover.alt || article.title}
 												width={article.cover.width}
 												height={article.cover.height}
-												sizes="(max-width: 600px) 100vw, 14rem"
+												sizes="(max-width: 600px) calc(100vw - 2.5rem), 14rem"
 												loading="lazy"
 												decoding="async"
 											/>

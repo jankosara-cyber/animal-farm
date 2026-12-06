@@ -2,6 +2,7 @@
 import { marked, type Tokens } from 'marked';
 import Base from '../../layouts/Base.astro';
 import { getPublishedArticle, listPublishedArticleSlugs } from '../../lib/articles';
+import { siteName } from '../../lib/site';
 
 export async function getStaticPaths() {
 	const slugs = await listPublishedArticleSlugs();
@@ -94,6 +95,13 @@ const formattedDate = article.publishedAt.toLocaleDateString('sk-SK', {
 	day: 'numeric',
 });
 
+const organization = {
+	'@type': 'Organization',
+	name: siteName,
+	url: site.href,
+	logo: new URL('/logo.jpg', site).href,
+};
+
 const articleLd = {
 	'@type': 'Article',
 	headline: article.title,
@@ -101,10 +109,12 @@ const articleLd = {
 	datePublished: article.publishedAt.toISOString(),
 	image: imageUrl,
 	inLanguage: 'sk',
-	publisher: {
-		'@type': 'Organization',
-		name: 'Zvieracia Farma',
+	mainEntityOfPage: {
+		'@type': 'WebPage',
+		'@id': pageUrl,
 	},
+	author: organization,
+	publisher: organization,
 };
 ---
 

@@ -6,7 +6,7 @@ import { tryGetUnpooledSql } from './db.ts';
 
 const outRoot = join(process.cwd(), 'public', 'articles');
 const manifestPath = join(outRoot, 'manifest.json');
-const VARIANT_WIDTHS = [640, 1024] as const;
+const VARIANT_WIDTHS = [640, 800, 1024] as const;
 
 type ManifestEntry = {
 	width: number;

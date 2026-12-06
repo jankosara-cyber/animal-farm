@@ -58,7 +58,7 @@ const chipHref = primaryTag ? `/tag/${primaryTag}` : undefined;
 					alt={imageAlt || title}
 					width={imageWidth}
 					height={imageHeight}
-					sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 25rem"
+					sizes="(max-width: 640px) calc(100vw - 2.5rem), (max-width: 960px) 50vw, 25rem"
 					loading="lazy"
 					decoding="async"
 				/>
