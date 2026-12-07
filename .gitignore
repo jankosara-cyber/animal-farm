@@ -25,6 +25,10 @@ drafts/*
 !drafts/.gitkeep
 public/articles/
 
+# generated voice, stills, and clips for a log video
+stories/*/build/
+public/stories/
+
 # macOS-specific files
 .DS_Store
 

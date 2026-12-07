@@ -1,0 +1,58 @@
+{
+  "slug": "pravo-na-prikrmenie",
+  "title": "Právo na prikŕmenie!",
+  "place": "Veľká rokovacia maštaľ",
+  "series": "Kronika",
+  "voice": "voice_6ah5uksottlb",
+  "delivery": "Deep, confident, and persuasive. Natural lively pace, not slow.",
+  "beats": [
+    {
+      "id": "01",
+      "line": "Na Zvieracej farme kedysi platilo prikázanie. Žiadne zviera vo významnej funkcii sa nesmelo nechať neoprávnene prikrmovať.",
+      "picture": "Wide view of a timber parliamentary barn. Pigs in navy suits sit in tiered wooden benches. A red banner with a plain white pig silhouette hangs behind the speaker's desk. Warm dusty light.",
+      "motion": "Very slow push in toward the speaker's desk. The pigs stay seated. No new objects, no text, no speech."
+    },
+    {
+      "id": "02",
+      "line": "Prikrmovaním bolo dodatočné obilie, jablká, kukurica a pobyty na vzdialených farmách. Stačilo, že ich zviera dostalo so svojím postavením.",
+      "picture": "Still life in the same barn: a wooden trough heaped with grain, apples, and corn, beside a second trough that is nearly empty. A suited pig's hoof rests on the full trough.",
+      "motion": "Locked frame with a slight drift of dust in the light. The hoof does not move. No text, no speech."
+    },
+    {
+      "id": "03",
+      "line": "Keď krtkovia začali vyšetrovať aj Veľkú rokovaciu maštaľ, prasatá usúdili, že prikázanie spôsobuje právnu neistotu.",
+      "picture": "Small moles in dark coats walk the aisle between the benches, notebooks under their arms. Suited pigs watch them. Same timber barn and red banner.",
+      "motion": "Slow lateral move along the aisle as the moles walk a few steps. No text, no speech."
+    },
+    {
+      "id": "04",
+      "line": "Najjednoduchším riešením bolo prikázanie odstrániť. Zrušenie zákazu sa objavilo drobným písmom pod ochranou týraných samíc a mláďat.",
+      "picture": "A large sheet pinned to timber. The lower lines are tiny illegible hatch marks, not real letters. A pig hoof points at that small print. The edge of the red banner is in frame.",
+      "motion": "Slow tilt down the sheet toward the small print. The hoof stays still. No readable text appears. No speech."
+    },
+    {
+      "id": "05",
+      "line": "Jediným zdvihnutím paprčky mohli zvieratá pomôcť mláďatám aj prasatám, ktoré krtkovia vyšetrovali za prikrmovanie.",
+      "picture": "A vote in the barn. Many pig hooves are raised above the benches. One hoof is sharp in the foreground. Red banner behind them.",
+      "motion": "Very slow rise as if following a hoof that has already been raised. No new hooves. No text, no speech."
+    },
+    {
+      "id": "06",
+      "line": "Prasa obvinené z prikrmovania paprčku pri zrušení zákazu nezdvihlo. Zostalo však v maštali. Keď sa hlasovalo o celom prikázaní, paprčku zdvihlo.",
+      "picture": "One older pig in a navy suit sits alone at the end of a bench and does not raise a hoof. Empty seats beside him. The rest of the barn is mid-vote and slightly farther back.",
+      "motion": "Locked close frame. The pig blinks once and keeps his hoof down. No text, no speech."
+    },
+    {
+      "id": "07",
+      "line": "Neskôr povedalo, že hlasovalo za mláďatá. Zodpovednosť za zrušenie zákazu nechalo zvieratám, ktoré sa hlasovania nezúčastnili.",
+      "picture": "The same older pig now raises his hoof with the others. Empty benches stay visible behind him. His face is calm, not triumphant.",
+      "motion": "Slow push past the empty benches toward the raised hoof. No text, no speech."
+    },
+    {
+      "id": "08",
+      "line": "Kôň sa spýtal, či aj on dostane dodatočné krmivo. Starý osol povedal: Iste. Len musíš nájsť niekoho, komu sa oplatí kŕmiť koňa. Kôň sa vrátil k práci.",
+      "picture": "Outside the barn, an old donkey and a heavy work horse stand by a plain trough. The horse is about to turn back toward a plowed field. The timber barn and a sliver of the red banner are behind them. Same engraving, not a photograph.",
+      "motion": "The horse turns away toward the field and takes one slow step. The donkey stays. No text, no speech."
+    }
+  ]
+}

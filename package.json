@@ -14,7 +14,12 @@
     "astro": "astro",
     "db:migrate": "tsx scripts/migrate.ts",
     "article:upsert": "tsx scripts/upsert-article.ts",
-    "articles:materialize": "tsx scripts/materialize-images.ts"
+    "articles:materialize": "tsx scripts/materialize-images.ts",
+    "story:voice": "tsx scripts/story-voice.ts",
+    "story:stills": "tsx scripts/story-stills.ts",
+    "story:motion": "tsx scripts/story-motion.ts",
+    "story:render": "tsx scripts/story-render.ts",
+    "story:publish": "tsx scripts/story-publish.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -25,16 +30,26 @@
     "@neon/config": "^1.14.14",
     "@neon/env": "^2.1.17",
     "@neondatabase/serverless": "^1.2.2",
+    "@remotion/bundler": "^4.0.548",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/media-utils": "^4.0.548",
+    "@remotion/renderer": "^4.0.548",
     "astro": "^7.4.14",
     "gray-matter": "^4.0.3",
     "image-size": "^2.3.0",
     "marked": "^18.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
     "sharp": "^0.35.6",
     "ws": "^8.23.1"
   },
   "devDependencies": {
+    "@google/genai": "^3.7.0",
     "@types/image-size": "^0.7.0",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/ws": "^8.18.2",
     "tsx": "^4.21.0"
   }
